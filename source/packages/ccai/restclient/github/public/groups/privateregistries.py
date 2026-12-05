@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from ccai.restclient.base.aspectsrest import AspectsRest
 from ccai.restclient.base.restapigroup import RestApiGroup
+from ccai.restclient.github.public.schemas.orgprivateregistryconfigurationwithselectedrepositories import OrgPrivateRegistryConfigurationWithSelectedRepositories
 from ccai.restclient.github.public.schemas.privateregistries import OrgPrivateRegistryConfiguration
 
 
@@ -12,7 +13,7 @@ class PrivateRegistriesApiGroup(RestApiGroup):
         Manage private registry configurations.
     """
 
-    def create_org_private_registry(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_org_private_registry(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> OrgPrivateRegistryConfigurationWithSelectedRepositories:
         """
             Create a private registry for an organization
             
@@ -25,15 +26,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -51,10 +52,13 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = OrgPrivateRegistryConfigurationWithSelectedRepositories.from_dict(raw_data)
         return rtnval
 
     def delete_org_private_registry(self, org: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -70,16 +74,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -97,8 +101,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -116,16 +122,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -143,12 +149,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = OrgPrivateRegistryConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = OrgPrivateRegistryConfiguration.from_dict(raw_data)
+        return rtnval
 
     def get_org_public_key(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -163,15 +171,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries/public-key"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -189,8 +197,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -210,15 +220,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -240,8 +250,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -260,16 +272,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/private-registries/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -287,8 +299,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval

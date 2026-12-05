@@ -15,7 +15,7 @@ class CodeSecurityApiGroup(RestApiGroup):
         Endpoints to manage Code security using the REST API.
     """
 
-    def attach_configuration(self, org: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def attach_configuration(self, org: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Attach a configuration to repositories
             
@@ -31,16 +31,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}/attach"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -58,13 +58,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def attach_enterprise_configuration(self, enterprise: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def attach_enterprise_configuration(self, enterprise: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Attach an enterprise configuration to repositories
             
@@ -80,16 +83,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -107,13 +110,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_configuration(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_configuration(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeSecurityConfiguration:
         """
             Create a code security configuration
             
@@ -127,15 +133,15 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -153,13 +159,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
         return rtnval
 
-    def create_configuration_for_enterprise(self, enterprise: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_configuration_for_enterprise(self, enterprise: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeSecurityConfiguration:
         """
             Create a code security configuration for an enterprise
             
@@ -173,15 +182,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations"
         path_params = {
             'enterprise': enterprise,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -199,10 +208,13 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
         return rtnval
 
     def delete_configuration(self, org: str, configuration_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -221,16 +233,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -248,8 +260,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -270,16 +284,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -297,8 +311,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -318,15 +334,15 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/detach"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -344,8 +360,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -364,16 +382,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -391,12 +409,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeSecurityConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
+        return rtnval
 
     def get_configuration_for_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeSecurityConfigurationForRepository:
         """
@@ -412,16 +432,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-security-configuration"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -439,12 +459,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeSecurityConfigurationForRepository.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeSecurityConfigurationForRepository.from_dict(raw_data)
+        return rtnval
 
     def get_default_configurations(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
@@ -460,15 +482,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/defaults"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -486,12 +508,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
     def get_default_configurations_for_enterprise(self, enterprise: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
@@ -507,15 +531,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/defaults"
         path_params = {
             'enterprise': enterprise,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -533,12 +557,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
     def get_single_configuration_for_enterprise(self, enterprise: str, configuration_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeSecurityConfiguration:
         """
@@ -554,16 +580,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -581,12 +607,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeSecurityConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
+        return rtnval
 
     def list_configurations_for_enterprise(self, enterprise: str, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfiguration]:
         """
@@ -602,15 +630,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations"
         path_params = {
             'enterprise': enterprise,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -634,12 +662,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeSecurityConfiguration) for item in raw_data]
-        rtnval = PagedList[CodeSecurityConfiguration](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeSecurityConfiguration]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeSecurityConfiguration) for item in raw_data]
+            rtnval = PagedList[CodeSecurityConfiguration](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_configurations_for_org(self, org: str, *, target_type: Optional[str] = "all", per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfiguration]:
+    def list_configurations_for_org(self, org: str, *, target_type: Optional[str] = None, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfiguration]:
         """
             Get code security configurations for an organization
             
@@ -648,20 +681,22 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
 The authenticated user must be an administrator or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
+            
+            :param target_type: Not sent when None; the service then applies its default "all".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if target_type is not None:
@@ -687,12 +722,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeSecurityConfiguration) for item in raw_data]
-        rtnval = PagedList[CodeSecurityConfiguration](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeSecurityConfiguration]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeSecurityConfiguration) for item in raw_data]
+            rtnval = PagedList[CodeSecurityConfiguration](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repositories_for_configuration(self, org: str, configuration_id: int, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, status: Optional[str] = "all", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfigurationRepositories]:
+    def list_repositories_for_configuration(self, org: str, configuration_id: int, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, status: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfigurationRepositories]:
         """
             Get repositories associated with a code security configuration
             
@@ -701,21 +741,23 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
 The authenticated user must be an administrator or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `read:org` scope to use this endpoint.
+            
+            :param status: Not sent when None; the service then applies its default "all".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}/repositories"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -741,12 +783,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeSecurityConfigurationRepositories) for item in raw_data]
-        rtnval = PagedList[CodeSecurityConfigurationRepositories](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeSecurityConfigurationRepositories]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeSecurityConfigurationRepositories) for item in raw_data]
+            rtnval = PagedList[CodeSecurityConfigurationRepositories](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repositories_for_enterprise_configuration(self, enterprise: str, configuration_id: int, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, status: Optional[str] = "all", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfigurationRepositories]:
+    def list_repositories_for_enterprise_configuration(self, enterprise: str, configuration_id: int, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, status: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeSecurityConfigurationRepositories]:
         """
             Get repositories associated with an enterprise code security configuration
             
@@ -755,21 +802,23 @@ OAuth app tokens and personal access tokens (classic) need the `read:org` scope 
 The authenticated user must be an administrator of the enterprise in order to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `read:enterprise` scope to use this endpoint.
+            
+            :param status: Not sent when None; the service then applies its default "all".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -795,9 +844,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:enterprise`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeSecurityConfigurationRepositories) for item in raw_data]
-        rtnval = PagedList[CodeSecurityConfigurationRepositories](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeSecurityConfigurationRepositories]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeSecurityConfigurationRepositories) for item in raw_data]
+            rtnval = PagedList[CodeSecurityConfigurationRepositories](items, dict(resp.headers), raw_data)
         return rtnval
 
     def set_configuration_as_default(self, org: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -816,16 +870,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}/defaults"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -843,8 +897,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -866,16 +922,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -893,8 +949,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -914,16 +972,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-security/configurations/{configuration_id}"
         path_params = {
             'org': org,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -941,12 +999,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeSecurityConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
+        return rtnval
 
     def update_enterprise_configuration(self, enterprise: str, configuration_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeSecurityConfiguration:
         """
@@ -962,16 +1022,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/code-security/configurations/{configuration_id}"
         path_params = {
             'enterprise': enterprise,
             'configuration_id': configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -989,9 +1049,11 @@ OAuth app tokens and personal access tokens (classic) need the `admin:enterprise
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeSecurityConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeSecurityConfiguration.from_dict(raw_data)
+        return rtnval

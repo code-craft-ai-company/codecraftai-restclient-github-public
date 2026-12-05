@@ -43,16 +43,16 @@ Note that you'll need to set `Content-Length` to zero when calling out to this e
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/members/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -70,8 +70,10 @@ Note that you'll need to set `Content-Length` to zero when calling out to this e
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -98,9 +100,9 @@ If the user is already a member of the team, this endpoint will update the role 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/memberships/{username}"
         path_params = {
@@ -108,7 +110,7 @@ If the user is already a member of the team, this endpoint will update the role 
             'team_slug': team_slug,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -126,12 +128,14 @@ If the user is already a member of the team, this endpoint will update the role 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamMembership.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamMembership.from_dict(raw_data)
+        return rtnval
 
     def add_or_update_membership_for_user_legacy(self, team_id: int, username: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamMembership:
         """
@@ -155,16 +159,16 @@ If the user is already a member of the team, this endpoint will update the role 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/memberships/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -182,12 +186,14 @@ If the user is already a member of the team, this endpoint will update the role 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamMembership.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamMembership.from_dict(raw_data)
+        return rtnval
 
     def add_or_update_project_permissions_in_org(self, org: str, team_slug: str, project_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -201,9 +207,9 @@ If the user is already a member of the team, this endpoint will update the role 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/projects/{project_id}"
         path_params = {
@@ -211,7 +217,7 @@ If the user is already a member of the team, this endpoint will update the role 
             'team_slug': team_slug,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -229,8 +235,10 @@ If the user is already a member of the team, this endpoint will update the role 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -247,16 +255,16 @@ If the user is already a member of the team, this endpoint will update the role 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/projects/{project_id}"
         path_params = {
             'team_id': team_id,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -274,8 +282,10 @@ If the user is already a member of the team, this endpoint will update the role 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -295,9 +305,9 @@ For more information about the permission levels, see "[Repository permission le
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
         path_params = {
@@ -306,7 +316,7 @@ For more information about the permission levels, see "[Repository permission le
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -324,8 +334,10 @@ For more information about the permission levels, see "[Repository permission le
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -345,9 +357,9 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/repos/{owner}/{repo}"
         path_params = {
@@ -355,7 +367,7 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -373,8 +385,10 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -391,9 +405,9 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/projects/{project_id}"
         path_params = {
@@ -401,7 +415,7 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
             'team_slug': team_slug,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -419,12 +433,14 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamProject.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamProject.from_dict(raw_data)
+        return rtnval
 
     def check_permissions_for_project_legacy(self, team_id: int, project_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamProject:
         """
@@ -438,16 +454,16 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/projects/{project_id}"
         path_params = {
             'team_id': team_id,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -465,12 +481,14 @@ Note that, if you choose not to pass any parameters, you'll need to set `Content
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamProject.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamProject.from_dict(raw_data)
+        return rtnval
 
     def check_permissions_for_repo_in_org(self, org: str, team_slug: str, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamRepository:
         """
@@ -491,9 +509,9 @@ If the repository is private, you must have at least `read` permission for that 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
         path_params = {
@@ -502,7 +520,7 @@ If the repository is private, you must have at least `read` permission for that 
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -520,12 +538,14 @@ If the repository is private, you must have at least `read` permission for that 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamRepository.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamRepository.from_dict(raw_data)
+        return rtnval
 
     def check_permissions_for_repo_legacy(self, team_id: int, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamRepository:
         """
@@ -543,9 +563,9 @@ You can also get information about the specified repository, including what perm
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/repos/{owner}/{repo}"
         path_params = {
@@ -553,7 +573,7 @@ You can also get information about the specified repository, including what perm
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -571,14 +591,16 @@ You can also get information about the specified repository, including what perm
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamRepository.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamRepository.from_dict(raw_data)
+        return rtnval
 
-    def create(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamFull:
         """
             Create a team
             
@@ -590,15 +612,15 @@ When you create a new team, you automatically become a team maintainer without e
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -616,13 +638,16 @@ When you create a new team, you automatically become a team maintainer without e
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = TeamFull.from_dict(raw_data)
         return rtnval
 
-    def create_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussionComment:
         """
             Create a discussion comment
             
@@ -639,9 +664,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
         path_params = {
@@ -649,7 +674,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -667,13 +692,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
         return rtnval
 
-    def create_discussion_comment_legacy(self, team_id: int, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_discussion_comment_legacy(self, team_id: int, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussionComment:
         """
             Create a discussion comment (Legacy)
             
@@ -690,16 +718,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -717,13 +745,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
         return rtnval
 
-    def create_discussion_in_org(self, org: str, team_slug: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_discussion_in_org(self, org: str, team_slug: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
             Create a discussion
             
@@ -740,16 +771,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -767,13 +798,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = TeamDiscussion.from_dict(raw_data)
         return rtnval
 
-    def create_discussion_legacy(self, team_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_discussion_legacy(self, team_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
             Create a discussion (Legacy)
             
@@ -790,15 +824,15 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -816,10 +850,13 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = TeamDiscussion.from_dict(raw_data)
         return rtnval
 
     def delete_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, comment_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -837,9 +874,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -848,7 +885,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -866,8 +903,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -887,9 +926,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -897,7 +936,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -915,8 +954,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -936,9 +977,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
         path_params = {
@@ -946,7 +987,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -964,8 +1005,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -985,16 +1028,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1012,8 +1055,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1033,16 +1078,16 @@ If you are an organization owner, deleting a parent team will delete all of its 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1060,8 +1105,10 @@ If you are an organization owner, deleting a parent team will delete all of its 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1081,15 +1128,15 @@ If you are an organization owner, deleting a parent team will delete all of its 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1107,8 +1154,10 @@ If you are an organization owner, deleting a parent team will delete all of its 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1126,16 +1175,16 @@ If you are an organization owner, deleting a parent team will delete all of its 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1153,12 +1202,14 @@ If you are an organization owner, deleting a parent team will delete all of its 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamFull.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamFull.from_dict(raw_data)
+        return rtnval
 
     def get_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, comment_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussionComment:
         """
@@ -1175,9 +1226,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -1186,7 +1237,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1204,12 +1255,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussionComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
+        return rtnval
 
     def get_discussion_comment_legacy(self, team_id: int, discussion_number: int, comment_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussionComment:
         """
@@ -1226,9 +1279,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -1236,7 +1289,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1254,12 +1307,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussionComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
+        return rtnval
 
     def get_discussion_in_org(self, org: str, team_slug: str, discussion_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
@@ -1276,9 +1331,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
         path_params = {
@@ -1286,7 +1341,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1304,12 +1359,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussion.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussion.from_dict(raw_data)
+        return rtnval
 
     def get_discussion_legacy(self, team_id: int, discussion_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
@@ -1326,16 +1383,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1353,12 +1410,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussion.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussion.from_dict(raw_data)
+        return rtnval
 
     def get_legacy(self, team_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamFull:
         """
@@ -1371,15 +1430,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1397,12 +1456,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamFull.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamFull.from_dict(raw_data)
+        return rtnval
 
     def get_member_legacy(self, team_id: int, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1418,16 +1479,16 @@ To list members in a team, the team must be visible to the authenticated user.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/members/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1445,8 +1506,10 @@ To list members in a team, the team must be visible to the authenticated user.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1471,9 +1534,9 @@ The `role` for organization owners is set to `maintainer`. For more information 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/memberships/{username}"
         path_params = {
@@ -1481,7 +1544,7 @@ The `role` for organization owners is set to `maintainer`. For more information 
             'team_slug': team_slug,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1499,12 +1562,14 @@ The `role` for organization owners is set to `maintainer`. For more information 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamMembership.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamMembership.from_dict(raw_data)
+        return rtnval
 
     def get_membership_for_user_legacy(self, team_id: int, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamMembership:
         """
@@ -1526,16 +1591,16 @@ The `role` for organization owners is set to `maintainer`. For more information 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/memberships/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1553,12 +1618,14 @@ The `role` for organization owners is set to `maintainer`. For more information 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamMembership.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamMembership.from_dict(raw_data)
+        return rtnval
 
     def list(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Team]:
         """
@@ -1570,15 +1637,15 @@ The `role` for organization owners is set to `maintainer`. For more information 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1600,9 +1667,14 @@ The `role` for organization owners is set to `maintainer`. For more information 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Team) for item in raw_data]
-        rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Team]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Team) for item in raw_data]
+            rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_child_in_org(self, org: str, team_slug: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Team]:
@@ -1618,16 +1690,16 @@ The `role` for organization owners is set to `maintainer`. For more information 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/teams"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1649,9 +1721,14 @@ The `role` for organization owners is set to `maintainer`. For more information 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Team) for item in raw_data]
-        rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Team]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Team) for item in raw_data]
+            rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_child_legacy(self, team_id: int, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Team]:
@@ -1665,15 +1742,15 @@ The `role` for organization owners is set to `maintainer`. For more information 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/teams"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1695,12 +1772,17 @@ The `role` for organization owners is set to `maintainer`. For more information 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Team) for item in raw_data]
-        rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Team]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Team) for item in raw_data]
+            rtnval = PagedList[Team](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_discussion_comments_in_org(self, org: str, team_slug: str, discussion_number: int, *, direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussionComment]:
+    def list_discussion_comments_in_org(self, org: str, team_slug: str, discussion_number: int, *, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussionComment]:
         """
             List discussion comments
             
@@ -1710,14 +1792,16 @@ The `role` for organization owners is set to `maintainer`. For more information 
 > You can also specify a team by `org_id` and `team_id` using the route `GET /organizations/{org_id}/team/{team_id}/discussions/{discussion_number}/comments`.
 
 OAuth app tokens and personal access tokens (classic) need the `read:discussion` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
         path_params = {
@@ -1725,7 +1809,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -1749,12 +1833,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamDiscussionComment) for item in raw_data]
-        rtnval = PagedList[TeamDiscussionComment](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamDiscussionComment]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamDiscussionComment) for item in raw_data]
+            rtnval = PagedList[TeamDiscussionComment](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_discussion_comments_legacy(self, team_id: int, discussion_number: int, *, direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussionComment]:
+    def list_discussion_comments_legacy(self, team_id: int, discussion_number: int, *, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussionComment]:
         """
             List discussion comments (Legacy)
             
@@ -1764,21 +1853,23 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
 List all comments on a team discussion.
 
 OAuth app tokens and personal access tokens (classic) need the `read:discussion` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -1802,12 +1893,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamDiscussionComment) for item in raw_data]
-        rtnval = PagedList[TeamDiscussionComment](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamDiscussionComment]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamDiscussionComment) for item in raw_data]
+            rtnval = PagedList[TeamDiscussionComment](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_discussions_in_org(self, org: str, team_slug: str, *, direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, pinned: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussion]:
+    def list_discussions_in_org(self, org: str, team_slug: str, *, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, pinned: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussion]:
         """
             List discussions
             
@@ -1817,21 +1913,23 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
 > You can also specify a team by `org_id` and `team_id` using the route `GET /organizations/{org_id}/team/{team_id}/discussions`.
 
 OAuth app tokens and personal access tokens (classic) need the `read:discussion` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -1857,12 +1955,17 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamDiscussion) for item in raw_data]
-        rtnval = PagedList[TeamDiscussion](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamDiscussion]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamDiscussion) for item in raw_data]
+            rtnval = PagedList[TeamDiscussion](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_discussions_legacy(self, team_id: int, *, direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussion]:
+    def list_discussions_legacy(self, team_id: int, *, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamDiscussion]:
         """
             List discussions (Legacy)
             
@@ -1872,20 +1975,22 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
 List all discussions on a team's page.
 
 OAuth app tokens and personal access tokens (classic) need the `read:discussion` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -1909,9 +2014,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamDiscussion) for item in raw_data]
-        rtnval = PagedList[TeamDiscussion](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamDiscussion]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamDiscussion) for item in raw_data]
+            rtnval = PagedList[TeamDiscussion](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamFull]:
@@ -1929,9 +2039,9 @@ When using a fine-grained personal access token, the resource owner of the token
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/teams"
 
@@ -1955,33 +2065,40 @@ When using a fine-grained personal access token, the resource owner of the token
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamFull) for item in raw_data]
-        rtnval = PagedList[TeamFull](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamFull]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamFull) for item in raw_data]
+            rtnval = PagedList[TeamFull](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_members_in_org(self, org: str, team_slug: str, *, role: Optional[str] = "all", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
+    def list_members_in_org(self, org: str, team_slug: str, *, role: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
         """
             List team members
             
             Team members will include the members of child teams.
 
 To list members in a team, the team must be visible to the authenticated user.
+            
+            :param role: Not sent when None; the service then applies its default "all".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/members"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if role is not None:
@@ -2005,12 +2122,17 @@ To list members in a team, the team must be visible to the authenticated user.
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_members_legacy(self, team_id: int, *, role: Optional[str] = "all", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
+    def list_members_legacy(self, team_id: int, *, role: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
         """
             List team members (Legacy)
             
@@ -2018,20 +2140,22 @@ To list members in a team, the team must be visible to the authenticated user.
 > **Endpoint closing down notice:** This endpoint route is closing down and will be removed from the Teams API. We recommend migrating your existing code to use the new [`List team members`](https://docs.github.com/rest/teams/members#list-team-members) endpoint.
 
 Team members will include the members of child teams.
+            
+            :param role: Not sent when None; the service then applies its default "all".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/members"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if role is not None:
@@ -2055,9 +2179,14 @@ Team members will include the members of child teams.
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_pending_invitations_in_org(self, org: str, team_slug: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[OrganizationInvitation]:
@@ -2073,16 +2202,16 @@ Team members will include the members of child teams.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/invitations"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2104,9 +2233,14 @@ Team members will include the members of child teams.
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, OrganizationInvitation) for item in raw_data]
-        rtnval = PagedList[OrganizationInvitation](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[OrganizationInvitation]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, OrganizationInvitation) for item in raw_data]
+            rtnval = PagedList[OrganizationInvitation](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_pending_invitations_legacy(self, team_id: int, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[OrganizationInvitation]:
@@ -2122,15 +2256,15 @@ The return hash contains a `role` field which refers to the Organization Invitat
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/invitations"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2152,9 +2286,14 @@ The return hash contains a `role` field which refers to the Organization Invitat
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, OrganizationInvitation) for item in raw_data]
-        rtnval = PagedList[OrganizationInvitation](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[OrganizationInvitation]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, OrganizationInvitation) for item in raw_data]
+            rtnval = PagedList[OrganizationInvitation](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_projects_in_org(self, org: str, team_slug: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamProject]:
@@ -2169,16 +2308,16 @@ The return hash contains a `role` field which refers to the Organization Invitat
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/projects"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2200,9 +2339,14 @@ The return hash contains a `role` field which refers to the Organization Invitat
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamProject) for item in raw_data]
-        rtnval = PagedList[TeamProject](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamProject]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamProject) for item in raw_data]
+            rtnval = PagedList[TeamProject](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_projects_legacy(self, team_id: int, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[TeamProject]:
@@ -2217,15 +2361,15 @@ The return hash contains a `role` field which refers to the Organization Invitat
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/projects"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2247,9 +2391,14 @@ The return hash contains a `role` field which refers to the Organization Invitat
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, TeamProject) for item in raw_data]
-        rtnval = PagedList[TeamProject](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[TeamProject]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, TeamProject) for item in raw_data]
+            rtnval = PagedList[TeamProject](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_repos_in_org(self, org: str, team_slug: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MinimalRepository]:
@@ -2265,16 +2414,16 @@ The return hash contains a `role` field which refers to the Organization Invitat
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/repos"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2296,9 +2445,14 @@ The return hash contains a `role` field which refers to the Organization Invitat
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MinimalRepository) for item in raw_data]
-        rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MinimalRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MinimalRepository) for item in raw_data]
+            rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_repos_legacy(self, team_id: int, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MinimalRepository]:
@@ -2312,15 +2466,15 @@ The return hash contains a `role` field which refers to the Organization Invitat
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/repos"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2342,9 +2496,14 @@ The return hash contains a `role` field which refers to the Organization Invitat
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MinimalRepository) for item in raw_data]
-        rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MinimalRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MinimalRepository) for item in raw_data]
+            rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
     def remove_member_legacy(self, team_id: int, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -2366,16 +2525,16 @@ To remove a team member, the authenticated user must have 'admin' permissions to
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/members/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2393,8 +2552,10 @@ To remove a team member, the authenticated user must have 'admin' permissions to
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2417,9 +2578,9 @@ Team synchronization is available for organizations using GitHub Enterprise Clou
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/memberships/{username}"
         path_params = {
@@ -2427,7 +2588,7 @@ Team synchronization is available for organizations using GitHub Enterprise Clou
             'team_slug': team_slug,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2445,8 +2606,10 @@ Team synchronization is available for organizations using GitHub Enterprise Clou
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2469,16 +2632,16 @@ To remove a membership between a user and a team, the authenticated user must ha
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/memberships/{username}"
         path_params = {
             'team_id': team_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2496,8 +2659,10 @@ To remove a membership between a user and a team, the authenticated user must ha
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2514,9 +2679,9 @@ To remove a membership between a user and a team, the authenticated user must ha
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/projects/{project_id}"
         path_params = {
@@ -2524,7 +2689,7 @@ To remove a membership between a user and a team, the authenticated user must ha
             'team_slug': team_slug,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2542,8 +2707,10 @@ To remove a membership between a user and a team, the authenticated user must ha
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2560,16 +2727,16 @@ To remove a membership between a user and a team, the authenticated user must ha
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/projects/{project_id}"
         path_params = {
             'team_id': team_id,
             'project_id': project_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2587,8 +2754,10 @@ To remove a membership between a user and a team, the authenticated user must ha
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2606,9 +2775,9 @@ To remove a membership between a user and a team, the authenticated user must ha
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
         path_params = {
@@ -2617,7 +2786,7 @@ To remove a membership between a user and a team, the authenticated user must ha
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2635,8 +2804,10 @@ To remove a membership between a user and a team, the authenticated user must ha
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2654,9 +2825,9 @@ If the authenticated user is an organization owner or a team maintainer, they ca
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/repos/{owner}/{repo}"
         path_params = {
@@ -2664,7 +2835,7 @@ If the authenticated user is an organization owner or a team maintainer, they ca
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2682,8 +2853,10 @@ If the authenticated user is an organization owner or a team maintainer, they ca
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2703,9 +2876,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -2714,7 +2887,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2732,12 +2905,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussionComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
+        return rtnval
 
     def update_discussion_comment_legacy(self, team_id: int, discussion_number: int, comment_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussionComment:
         """
@@ -2754,9 +2929,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments/{comment_number}"
         path_params = {
@@ -2764,7 +2939,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2782,12 +2957,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussionComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussionComment.from_dict(raw_data)
+        return rtnval
 
     def update_discussion_in_org(self, org: str, team_slug: str, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
@@ -2804,9 +2981,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
         path_params = {
@@ -2814,7 +2991,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2832,12 +3009,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussion.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussion.from_dict(raw_data)
+        return rtnval
 
     def update_discussion_legacy(self, team_id: int, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamDiscussion:
         """
@@ -2854,16 +3033,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2881,12 +3060,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamDiscussion.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamDiscussion.from_dict(raw_data)
+        return rtnval
 
     def update_in_org(self, org: str, team_slug: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamFull:
         """
@@ -2901,16 +3082,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2928,12 +3109,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamFull.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamFull.from_dict(raw_data)
+        return rtnval
 
     def update_legacy(self, team_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> TeamFull:
         """
@@ -2951,15 +3134,15 @@ To edit a team, the authenticated user must either be an organization owner or a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}"
         path_params = {
             'team_id': team_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2977,9 +3160,11 @@ To edit a team, the authenticated user must either be an organization owner or a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = TeamFull.from_dict(raw_data)
-        return rtnobj
+            rtnval = TeamFull.from_dict(raw_data)
+        return rtnval

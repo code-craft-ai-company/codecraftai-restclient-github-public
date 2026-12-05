@@ -21,9 +21,9 @@ class EmojisApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/emojis"
 
@@ -43,8 +43,10 @@ class EmojisApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])

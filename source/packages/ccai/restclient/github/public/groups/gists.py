@@ -24,15 +24,15 @@ class GistsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/star"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -50,13 +50,15 @@ class GistsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def create(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistSimple:
         """
             Create a gist
             
@@ -69,9 +71,9 @@ class GistsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/gists"
 
@@ -91,13 +93,16 @@ class GistsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GistSimple.from_dict(raw_data)
         return rtnval
 
-    def create_comment(self, gist_id: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_comment(self, gist_id: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistComment:
         """
             Create a gist comment
             
@@ -112,15 +117,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/comments"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -138,10 +143,13 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GistComment.from_dict(raw_data)
         return rtnval
 
     def delete(self, gist_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -152,15 +160,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -178,8 +186,10 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -192,16 +202,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/comments/{comment_id}"
         path_params = {
             'gist_id': gist_id,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -219,13 +229,15 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def fork(self, gist_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def fork(self, gist_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> BaseGist:
         """
             Fork a gist
         """
@@ -233,15 +245,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/forks"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -259,10 +271,13 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = BaseGist.from_dict(raw_data)
         return rtnval
 
     def get(self, gist_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistSimple:
@@ -280,15 +295,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -306,12 +321,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GistSimple.from_dict(raw_data)
-        return rtnobj
+            rtnval = GistSimple.from_dict(raw_data)
+        return rtnval
 
     def get_comment(self, gist_id: str, comment_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistComment:
         """
@@ -328,16 +345,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/comments/{comment_id}"
         path_params = {
             'gist_id': gist_id,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -355,12 +372,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GistComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = GistComment.from_dict(raw_data)
+        return rtnval
 
     def get_revision(self, gist_id: str, sha: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistSimple:
         """
@@ -377,16 +396,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/{sha}"
         path_params = {
             'gist_id': gist_id,
             'sha': sha,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -404,12 +423,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GistSimple.from_dict(raw_data)
-        return rtnobj
+            rtnval = GistSimple.from_dict(raw_data)
+        return rtnval
 
     def list(self, *, since: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[BaseGist]:
         """
@@ -421,9 +442,9 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/gists"
 
@@ -449,9 +470,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, BaseGist) for item in raw_data]
-        rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[BaseGist]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, BaseGist) for item in raw_data]
+            rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_comments(self, gist_id: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GistComment]:
@@ -469,15 +495,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/comments"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -499,9 +525,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GistComment) for item in raw_data]
-        rtnval = PagedList[GistComment](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GistComment]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GistComment) for item in raw_data]
+            rtnval = PagedList[GistComment](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_commits(self, gist_id: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GistCommit]:
@@ -512,15 +543,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/commits"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -542,9 +573,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GistCommit) for item in raw_data]
-        rtnval = PagedList[GistCommit](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GistCommit]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GistCommit) for item in raw_data]
+            rtnval = PagedList[GistCommit](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_user(self, username: str, *, since: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[BaseGist]:
@@ -557,15 +593,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/gists"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if since is not None:
@@ -589,9 +625,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, BaseGist) for item in raw_data]
-        rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[BaseGist]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, BaseGist) for item in raw_data]
+            rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_forks(self, gist_id: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GistSimple]:
@@ -602,15 +643,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/forks"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -632,9 +673,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GistSimple) for item in raw_data]
-        rtnval = PagedList[GistSimple](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GistSimple]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GistSimple) for item in raw_data]
+            rtnval = PagedList[GistSimple](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public(self, *, since: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[BaseGist]:
@@ -649,9 +695,9 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/gists/public"
 
@@ -677,9 +723,14 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, BaseGist) for item in raw_data]
-        rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[BaseGist]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, BaseGist) for item in raw_data]
+            rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_starred(self, *, since: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[BaseGist]:
@@ -692,9 +743,9 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/gists/starred"
 
@@ -720,9 +771,14 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, BaseGist) for item in raw_data]
-        rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[BaseGist]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, BaseGist) for item in raw_data]
+            rtnval = PagedList[BaseGist](items, dict(resp.headers), raw_data)
         return rtnval
 
     def star(self, gist_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -735,15 +791,15 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/star"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -761,8 +817,10 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -775,15 +833,15 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/star"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -801,8 +859,10 @@ Note: With [pagination](https://docs.github.com/rest/guides/using-pagination-in-
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -826,15 +886,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}"
         path_params = {
             'gist_id': gist_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -852,12 +912,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GistSimple.from_dict(raw_data)
-        return rtnobj
+            rtnval = GistSimple.from_dict(raw_data)
+        return rtnval
 
     def update_comment(self, gist_id: str, comment_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GistComment:
         """
@@ -874,16 +936,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/gists/{gist_id}/comments/{comment_id}"
         path_params = {
             'gist_id': gist_id,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -901,9 +963,11 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GistComment.from_dict(raw_data)
-        return rtnobj
+            rtnval = GistComment.from_dict(raw_data)
+        return rtnval

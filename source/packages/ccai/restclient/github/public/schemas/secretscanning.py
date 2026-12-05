@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from ccai.interfaces.schemafield import Field
 from ccai.interfaces.schemaobject import SchemaObject
@@ -93,4 +93,4 @@ class SecretScanningScanHistory(SchemaObject):
     incremental_scans = Field(List["SecretScanningScan"])
     pattern_update_scans = Field(List["SecretScanningScan"])
     backfill_scans = Field(List["SecretScanningScan"])
-    custom_pattern_backfill_scans = Field(List[str])
+    custom_pattern_backfill_scans = Field(List[Dict[str, Any]])

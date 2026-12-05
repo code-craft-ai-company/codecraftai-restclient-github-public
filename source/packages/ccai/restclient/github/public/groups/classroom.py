@@ -28,15 +28,15 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/classrooms/{classroom_id}"
         path_params = {
             'classroom_id': classroom_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -54,12 +54,14 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Classroom.from_dict(raw_data)
-        return rtnobj
+            rtnval = Classroom.from_dict(raw_data)
+        return rtnval
 
     def get_an_assignment(self, assignment_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ClassroomAssignment:
         """
@@ -71,15 +73,15 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/assignments/{assignment_id}"
         path_params = {
             'assignment_id': assignment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -97,12 +99,14 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ClassroomAssignment.from_dict(raw_data)
-        return rtnobj
+            rtnval = ClassroomAssignment.from_dict(raw_data)
+        return rtnval
 
     def list_accepted_assignments_for_an_assignment(self, assignment_id: int, *, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[ClassroomAcceptedAssignment]:
         """
@@ -114,15 +118,15 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/assignments/{assignment_id}/accepted_assignments"
         path_params = {
             'assignment_id': assignment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -144,9 +148,14 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, ClassroomAcceptedAssignment) for item in raw_data]
-        rtnval = PagedList[ClassroomAcceptedAssignment](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[ClassroomAcceptedAssignment]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, ClassroomAcceptedAssignment) for item in raw_data]
+            rtnval = PagedList[ClassroomAcceptedAssignment](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_assignment_grades(self, assignment_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[ClassroomAssignmentGrade]:
@@ -159,15 +168,15 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/assignments/{assignment_id}/grades"
         path_params = {
             'assignment_id': assignment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -185,9 +194,15 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, ClassroomAssignmentGrade) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, ClassroomAssignmentGrade) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_assignments_for_a_classroom(self, classroom_id: int, *, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleClassroomAssignment]:
         """
@@ -199,15 +214,15 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/classrooms/{classroom_id}/assignments"
         path_params = {
             'classroom_id': classroom_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -229,9 +244,14 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleClassroomAssignment) for item in raw_data]
-        rtnval = PagedList[SimpleClassroomAssignment](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleClassroomAssignment]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleClassroomAssignment) for item in raw_data]
+            rtnval = PagedList[SimpleClassroomAssignment](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_classrooms(self, *, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleClassroom]:
@@ -244,9 +264,9 @@ class ClassroomApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/classrooms"
 
@@ -270,7 +290,12 @@ class ClassroomApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleClassroom) for item in raw_data]
-        rtnval = PagedList[SimpleClassroom](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleClassroom]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleClassroom) for item in raw_data]
+            rtnval = PagedList[SimpleClassroom](items, dict(resp.headers), raw_data)
         return rtnval

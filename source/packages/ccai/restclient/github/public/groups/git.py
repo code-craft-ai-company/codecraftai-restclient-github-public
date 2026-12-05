@@ -3,12 +3,14 @@
 from typing import Any, Dict, List, Optional
 
 from ccai.restclient.base.aspectsrest import AspectsRest
+from ccai.restclient.base.pagedlist import PagedList
 from ccai.restclient.base.restapigroup import RestApiGroup
 from ccai.restclient.github.public.schemas.git import Blob
 from ccai.restclient.github.public.schemas.git import GitCommit
 from ccai.restclient.github.public.schemas.git import GitRef
 from ccai.restclient.github.public.schemas.git import GitTag
 from ccai.restclient.github.public.schemas.git import GitTree
+from ccai.restclient.github.public.schemas.shortblob import ShortBlob
 
 
 class GitApiGroup(RestApiGroup):
@@ -16,7 +18,7 @@ class GitApiGroup(RestApiGroup):
         Raw Git functionality.
     """
 
-    def create_blob(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_blob(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ShortBlob:
         """
             Create a blob
         """
@@ -24,16 +26,16 @@ class GitApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/blobs"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -51,13 +53,16 @@ class GitApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = ShortBlob.from_dict(raw_data)
         return rtnval
 
-    def create_commit(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_commit(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitCommit:
         """
             Create a commit
             
@@ -97,16 +102,16 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/commits"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -124,13 +129,16 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GitCommit.from_dict(raw_data)
         return rtnval
 
-    def create_ref(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_ref(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitRef:
         """
             Create a reference
             
@@ -140,16 +148,16 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/refs"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -167,13 +175,16 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GitRef.from_dict(raw_data)
         return rtnval
 
-    def create_tag(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_tag(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitTag:
         """
             Create a tag object
             
@@ -213,16 +224,16 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/tags"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -240,13 +251,16 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GitTag.from_dict(raw_data)
         return rtnval
 
-    def create_tree(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_tree(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitTree:
         """
             Create a tree
             
@@ -260,16 +274,16 @@ Returns an error if you try to delete a file that does not exist.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/trees"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -287,10 +301,13 @@ Returns an error if you try to delete a file that does not exist.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GitTree.from_dict(raw_data)
         return rtnval
 
     def delete_ref(self, owner: str, repo: str, ref: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -303,9 +320,9 @@ Returns an error if you try to delete a file that does not exist.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/refs/{ref}"
         path_params = {
@@ -313,7 +330,7 @@ Returns an error if you try to delete a file that does not exist.
             'repo': repo,
             'ref': ref,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['ref'])
 
         query_params = None
 
@@ -331,8 +348,10 @@ Returns an error if you try to delete a file that does not exist.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -354,9 +373,9 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/blobs/{file_sha}"
         path_params = {
@@ -364,7 +383,7 @@ This endpoint supports the following custom media types. For more information, s
             'repo': repo,
             'file_sha': file_sha,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -382,12 +401,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Blob.from_dict(raw_data)
-        return rtnobj
+            rtnval = Blob.from_dict(raw_data)
+        return rtnval
 
     def get_commit(self, owner: str, repo: str, commit_sha: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitCommit:
         """
@@ -431,9 +452,9 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/commits/{commit_sha}"
         path_params = {
@@ -441,7 +462,7 @@ These are the possible values for `reason` in the `verification` object:
             'repo': repo,
             'commit_sha': commit_sha,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['commit_sha'])
 
         query_params = None
 
@@ -459,12 +480,14 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GitCommit.from_dict(raw_data)
-        return rtnobj
+            rtnval = GitCommit.from_dict(raw_data)
+        return rtnval
 
     def get_ref(self, owner: str, repo: str, ref: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitRef:
         """
@@ -479,9 +502,9 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/ref/{ref}"
         path_params = {
@@ -489,7 +512,7 @@ These are the possible values for `reason` in the `verification` object:
             'repo': repo,
             'ref': ref,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['ref'])
 
         query_params = None
 
@@ -507,12 +530,14 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GitRef.from_dict(raw_data)
-        return rtnobj
+            rtnval = GitRef.from_dict(raw_data)
+        return rtnval
 
     def get_tag(self, owner: str, repo: str, tag_sha: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitTag:
         """
@@ -552,9 +577,9 @@ These are the possible values for `reason` in the `verification` object:
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/tags/{tag_sha}"
         path_params = {
@@ -562,7 +587,7 @@ These are the possible values for `reason` in the `verification` object:
             'repo': repo,
             'tag_sha': tag_sha,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -580,12 +605,14 @@ These are the possible values for `reason` in the `verification` object:
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GitTag.from_dict(raw_data)
-        return rtnobj
+            rtnval = GitTag.from_dict(raw_data)
+        return rtnval
 
     def get_tree(self, owner: str, repo: str, tree_sha: str, *, recursive: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitTree:
         """
@@ -602,9 +629,9 @@ If `truncated` is `true` in the response then the number of items in the `tree` 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/trees/{tree_sha}"
         path_params = {
@@ -612,7 +639,7 @@ If `truncated` is `true` in the response then the number of items in the `tree` 
             'repo': repo,
             'tree_sha': tree_sha,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['tree_sha'])
 
         query_params = {}
         if recursive is not None:
@@ -632,14 +659,16 @@ If `truncated` is `true` in the response then the number of items in the `tree` 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GitTree.from_dict(raw_data)
-        return rtnobj
+            rtnval = GitTree.from_dict(raw_data)
+        return rtnval
 
-    def list_matching_refs(self, owner: str, repo: str, ref: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[GitRef]:
+    def list_matching_refs(self, owner: str, repo: str, ref: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GitRef]:
         """
             List matching references
             
@@ -656,9 +685,9 @@ If you request matching references for a branch named `feature` but the branch `
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/matching-refs/{ref}"
         path_params = {
@@ -666,7 +695,7 @@ If you request matching references for a branch named `feature` but the branch `
             'repo': repo,
             'ref': ref,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['ref'])
 
         query_params = None
 
@@ -684,9 +713,15 @@ If you request matching references for a branch named `feature` but the branch `
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GitRef) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = PagedList[GitRef]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GitRef) for item in raw_data]
+            rtnval = PagedList[GitRef](items, dict(resp.headers), raw_data)
+        return rtnval
 
     def update_ref(self, owner: str, repo: str, ref: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GitRef:
         """
@@ -698,9 +733,9 @@ If you request matching references for a branch named `feature` but the branch `
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/git/refs/{ref}"
         path_params = {
@@ -708,7 +743,7 @@ If you request matching references for a branch named `feature` but the branch `
             'repo': repo,
             'ref': ref,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['ref'])
 
         query_params = None
 
@@ -726,9 +761,11 @@ If you request matching references for a branch named `feature` but the branch `
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GitRef.from_dict(raw_data)
-        return rtnobj
+            rtnval = GitRef.from_dict(raw_data)
+        return rtnval

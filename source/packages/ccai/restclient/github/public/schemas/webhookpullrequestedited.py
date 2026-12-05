@@ -15,6 +15,6 @@ class WebhookPullRequestEdited(SchemaObject):
     installation = Field("SimpleInstallation")
     number = Field(int, required=True)
     organization = Field("OrganizationSimpleWebhooks")
-    pull_request = Field(str, required=True)
+    pull_request = Field(Dict[str, Any], required=True)
     repository = Field("RepositoryWebhooks", required=True)
     sender = Field("SimpleUser")

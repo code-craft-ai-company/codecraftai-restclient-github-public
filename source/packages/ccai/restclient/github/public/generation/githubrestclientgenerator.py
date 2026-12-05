@@ -27,6 +27,11 @@ class GithubRestClientGenerator(RestClientGenerator):
     SCHEMA_MODULE_ROOT = "ccai.restclient.github.public.schemas"
     GROUP_MODULE_ROOT = "ccai.restclient.github.public.groups"
 
+    # GitHub path parameters whose values are '/'-separated (a repository file path, a git ref, a branch or
+    # tag name that may contain '/', and a 'base...head' comparison).  They are percent-encoded per segment;
+    # every other path parameter is encoded as a single segment.
+    MULTI_SEGMENT_PARAMETER_NAMES = ("path", "ref", "branch", "tag", "basehead")
+
 
 def rest_client_generator_main():
     """

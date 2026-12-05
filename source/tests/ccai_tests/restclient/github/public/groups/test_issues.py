@@ -52,7 +52,7 @@ class IssuesGroupWireTests(unittest.TestCase):
             method="GET",
             template="/repos/{owner}/{repo}/issues",
             path_params={"owner": "octocat", "repo": "Hello-World"},
-            params={"state": "closed", "labels": "bug", "sort": "created", "direction": "desc", "per_page": 5, "page": 1},
+            params={"state": "closed", "labels": "bug", "per_page": 5, "page": 1},
         )
         self.assertIsInstance(page, PagedList)
         self.assertIsInstance(page[0], Issue)
@@ -72,7 +72,8 @@ class IssuesGroupWireTests(unittest.TestCase):
             path_params={"owner": "octocat", "repo": "Hello-World"},
             body=body,
         )
-        self.assertEqual(found["number"], 1347)
+        self.assertIsInstance(found, Issue)
+        self.assertEqual(found.number, 1347)
         return
 
     def test_update_patches_body_and_parses_issue(self) -> None:

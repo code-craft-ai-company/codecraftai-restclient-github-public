@@ -13,7 +13,7 @@ class WebhookIssueCommentCreated(SchemaObject):
     comment = Field(Dict[str, Any], required=True, description="The [comment](https://docs.github.com/rest/issues/comments#get-an-issue-comment) itself.")
     enterprise = Field("EnterpriseWebhooks")
     installation = Field("SimpleInstallation")
-    issue = Field(str, required=True, description="The [issue](https://docs.github.com/rest/issues/issues#get-an-issue) the comment belongs to.")
+    issue = Field(Dict[str, Any], required=True, description="The [issue](https://docs.github.com/rest/issues/issues#get-an-issue) the comment belongs to.")
     organization = Field("OrganizationSimpleWebhooks")
     repository = Field("RepositoryWebhooks", required=True)
     sender = Field("SimpleUser", required=True)

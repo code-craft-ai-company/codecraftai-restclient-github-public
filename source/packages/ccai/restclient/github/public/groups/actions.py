@@ -41,6 +41,7 @@ from ccai.restclient.github.public.schemas.actions import Workflow
 from ccai.restclient.github.public.schemas.actions import WorkflowRun
 from ccai.restclient.github.public.schemas.actions import WorkflowRunUsage
 from ccai.restclient.github.public.schemas.actions import WorkflowUsage
+from ccai.restclient.github.public.schemas.authenticationtoken import AuthenticationToken
 
 
 class ActionsApiGroup(RestApiGroup):
@@ -48,7 +49,7 @@ class ActionsApiGroup(RestApiGroup):
         Endpoints to manage GitHub Actions using the REST API.
     """
 
-    def add_custom_labels_to_self_hosted_runner_for_org(self, org: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_custom_labels_to_self_hosted_runner_for_org(self, org: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Add custom labels to a self-hosted runner for an organization
             
@@ -62,16 +63,16 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}/labels"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -89,13 +90,16 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def add_custom_labels_to_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_custom_labels_to_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Add custom labels to a self-hosted runner for a repository
             
@@ -109,9 +113,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
         path_params = {
@@ -119,7 +123,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -137,10 +141,13 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def add_repo_access_to_self_hosted_runner_group_in_org(self, org: str, runner_group_id: int, repository_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -155,9 +162,9 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}"
         path_params = {
@@ -165,7 +172,7 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             'runner_group_id': runner_group_id,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -183,8 +190,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -205,9 +214,9 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
         path_params = {
@@ -215,7 +224,7 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             'secret_name': secret_name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -233,8 +242,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -254,9 +265,9 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
         path_params = {
@@ -264,7 +275,7 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             'name': name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -282,8 +293,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -300,9 +313,9 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}"
         path_params = {
@@ -310,7 +323,7 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             'runner_group_id': runner_group_id,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -328,13 +341,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def approve_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def approve_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Approve a workflow run for a fork pull request
             
@@ -346,9 +361,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/approve"
         path_params = {
@@ -356,7 +371,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -374,13 +389,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def cancel_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def cancel_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Cancel a workflow run
             
@@ -392,9 +410,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/cancel"
         path_params = {
@@ -402,7 +420,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -420,13 +438,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_environment_variable(self, owner: str, repo: str, environment_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_environment_variable(self, owner: str, repo: str, environment_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create an environment variable
             
@@ -440,9 +461,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/variables"
         path_params = {
@@ -450,7 +471,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -468,13 +489,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_hosted_runner_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_hosted_runner_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsHostedRunner:
         """
             Create a GitHub-hosted runner for an organization
             
@@ -485,15 +509,15 @@ OAuth tokens and personal access tokens (classic) need the `manage_runners:org` 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -511,13 +535,16 @@ OAuth tokens and personal access tokens (classic) need the `manage_runners:org` 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = ActionsHostedRunner.from_dict(raw_data)
         return rtnval
 
-    def create_or_update_environment_secret(self, owner: str, repo: str, environment_name: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_or_update_environment_secret(self, owner: str, repo: str, environment_name: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create or update an environment secret
             
@@ -532,9 +559,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
         path_params = {
@@ -543,7 +570,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'environment_name': environment_name,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -561,13 +588,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_or_update_org_secret(self, org: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_or_update_org_secret(self, org: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create or update an organization secret
             
@@ -582,16 +612,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -609,13 +639,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_or_update_repo_secret(self, owner: str, repo: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_or_update_repo_secret(self, owner: str, repo: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create or update a repository secret
             
@@ -630,9 +663,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/secrets/{secret_name}"
         path_params = {
@@ -640,7 +673,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -658,13 +691,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_org_variable(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_org_variable(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create an organization variable
             
@@ -678,15 +714,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -704,13 +740,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_registration_token_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_registration_token_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> AuthenticationToken:
         """
             Create a registration token for an organization
             
@@ -730,15 +769,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/registration-token"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -756,13 +795,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = AuthenticationToken.from_dict(raw_data)
         return rtnval
 
-    def create_registration_token_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_registration_token_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> AuthenticationToken:
         """
             Create a registration token for a repository
             
@@ -782,16 +824,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/registration-token"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -809,13 +851,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = AuthenticationToken.from_dict(raw_data)
         return rtnval
 
-    def create_remove_token_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_remove_token_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> AuthenticationToken:
         """
             Create a remove token for an organization
             
@@ -835,15 +880,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/remove-token"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -861,13 +906,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = AuthenticationToken.from_dict(raw_data)
         return rtnval
 
-    def create_remove_token_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_remove_token_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> AuthenticationToken:
         """
             Create a remove token for a repository
             
@@ -887,16 +935,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/remove-token"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -914,13 +962,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = AuthenticationToken.from_dict(raw_data)
         return rtnval
 
-    def create_repo_variable(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_repo_variable(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create a repository variable
             
@@ -934,16 +985,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/variables"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -961,13 +1012,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_self_hosted_runner_group_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_self_hosted_runner_group_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RunnerGroupsOrg:
         """
             Create a self-hosted runner group for an organization
             
@@ -979,15 +1033,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1005,10 +1059,13 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = RunnerGroupsOrg.from_dict(raw_data)
         return rtnval
 
     def create_workflow_dispatch(self, owner: str, repo: str, workflow_id: Union[int, str], body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -1025,9 +1082,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches"
         path_params = {
@@ -1035,7 +1092,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1053,8 +1110,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1071,9 +1130,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/caches/{cache_id}"
         path_params = {
@@ -1081,7 +1140,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'cache_id': cache_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1099,8 +1158,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1117,16 +1178,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/caches"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if key is not None:
@@ -1148,12 +1209,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsCacheList.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsCacheList.from_dict(raw_data)
+        return rtnval
 
     def delete_artifact(self, owner: str, repo: str, artifact_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1166,9 +1229,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/artifacts/{artifact_id}"
         path_params = {
@@ -1176,7 +1239,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'artifact_id': artifact_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1194,8 +1257,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1214,9 +1279,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
         path_params = {
@@ -1225,7 +1290,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'environment_name': environment_name,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1243,8 +1308,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1263,9 +1330,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
         path_params = {
@@ -1274,7 +1341,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'name': name,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1292,13 +1359,15 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def delete_hosted_runner_for_org(self, org: str, hosted_runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def delete_hosted_runner_for_org(self, org: str, hosted_runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsHostedRunner:
         """
             Delete a GitHub-hosted runner for an organization
             
@@ -1308,16 +1377,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
         path_params = {
             'org': org,
             'hosted_runner_id': hosted_runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1335,10 +1404,13 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = ActionsHostedRunner.from_dict(raw_data)
         return rtnval
 
     def delete_org_secret(self, org: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -1355,16 +1427,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1382,8 +1454,10 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1402,16 +1476,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}"
         path_params = {
             'org': org,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1429,8 +1503,10 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1449,9 +1525,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/secrets/{secret_name}"
         path_params = {
@@ -1459,7 +1535,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1477,8 +1553,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1497,9 +1575,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/variables/{name}"
         path_params = {
@@ -1507,7 +1585,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1525,8 +1603,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1545,16 +1625,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1572,8 +1652,10 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1592,9 +1674,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}"
         path_params = {
@@ -1602,7 +1684,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1620,8 +1702,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1638,16 +1722,16 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1665,8 +1749,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1685,9 +1771,9 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}"
         path_params = {
@@ -1695,7 +1781,7 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1713,8 +1799,10 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1731,9 +1819,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/logs"
         path_params = {
@@ -1741,7 +1829,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1759,8 +1847,10 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1777,16 +1867,16 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/repositories/{repository_id}"
         path_params = {
             'org': org,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1804,8 +1894,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1822,16 +1914,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}"
         path_params = {
             'org': org,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1849,8 +1941,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1867,9 +1961,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable"
         path_params = {
@@ -1877,7 +1971,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1895,13 +1989,15 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def download_artifact(self, owner: str, repo: str, artifact_id: int, archive_format: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def download_artifact(self, owner: str, repo: str, artifact_id: int, archive_format: str, *, allow_redirects: bool = True, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[bytes, str]:
         """
             Download an artifact
             
@@ -1909,14 +2005,17 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
 the response header to find the URL for the download. The `:archive_format` must be `zip`.
 
 OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
+            
+            :param allow_redirects: When False the redirect is not followed and its Location URL is returned.
+            :returns: The downloaded body (str for text, otherwise bytes), or the Location URL of the redirect.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}"
         path_params = {
@@ -1925,13 +2024,13 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'artifact_id': artifact_id,
             'archive_format': archive_format,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
 
         if exp_status is None:
-            exp_status = [200]
+            exp_status = [200, 302]
 
         resp = client.perform_call(
             leaf=call_leaf,
@@ -1942,14 +2041,15 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             headers=header_params if header_params else None,
             context_msg=None,
             aspects=aspects,
+            allow_redirects=allow_redirects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if 300 <= resp.status_code < 400:
+            rtnval = resp.headers.get("Location")
         else:
-            rtnval = resp.json()
+            rtnval = self._read_raw_body(resp)
         return rtnval
 
-    def download_job_logs_for_workflow_run(self, owner: str, repo: str, job_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def download_job_logs_for_workflow_run(self, owner: str, repo: str, job_id: int, *, allow_redirects: bool = True, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[bytes, str]:
         """
             Download job logs for a workflow run
             
@@ -1959,14 +2059,17 @@ for `Location:` in the response header to find the URL for the download.
 Anyone with read access to the repository can use this endpoint.
 
 If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
+            
+            :param allow_redirects: When False the redirect is not followed and its Location URL is returned.
+            :returns: The downloaded body (str for text, otherwise bytes), or the Location URL of the redirect.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/jobs/{job_id}/logs"
         path_params = {
@@ -1974,13 +2077,13 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'job_id': job_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
 
         if exp_status is None:
-            exp_status = [200]
+            exp_status = [200, 302]
 
         resp = client.perform_call(
             leaf=call_leaf,
@@ -1991,14 +2094,15 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             headers=header_params if header_params else None,
             context_msg=None,
             aspects=aspects,
+            allow_redirects=allow_redirects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if 300 <= resp.status_code < 400:
+            rtnval = resp.headers.get("Location")
         else:
-            rtnval = resp.json()
+            rtnval = self._read_raw_body(resp)
         return rtnval
 
-    def download_workflow_run_attempt_logs(self, owner: str, repo: str, run_id: int, attempt_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def download_workflow_run_attempt_logs(self, owner: str, repo: str, run_id: int, attempt_number: int, *, allow_redirects: bool = True, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[bytes, str]:
         """
             Download workflow run attempt logs
             
@@ -2008,14 +2112,17 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
 Anyone with read access to the repository can use this endpoint.
 
 If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
+            
+            :param allow_redirects: When False the redirect is not followed and its Location URL is returned.
+            :returns: The downloaded body (str for text, otherwise bytes), or the Location URL of the redirect.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs"
         path_params = {
@@ -2024,13 +2131,13 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'run_id': run_id,
             'attempt_number': attempt_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
 
         if exp_status is None:
-            exp_status = [200]
+            exp_status = [200, 302]
 
         resp = client.perform_call(
             leaf=call_leaf,
@@ -2041,14 +2148,15 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             headers=header_params if header_params else None,
             context_msg=None,
             aspects=aspects,
+            allow_redirects=allow_redirects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if 300 <= resp.status_code < 400:
+            rtnval = resp.headers.get("Location")
         else:
-            rtnval = resp.json()
+            rtnval = self._read_raw_body(resp)
         return rtnval
 
-    def download_workflow_run_logs(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def download_workflow_run_logs(self, owner: str, repo: str, run_id: int, *, allow_redirects: bool = True, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[bytes, str]:
         """
             Download workflow run logs
             
@@ -2058,14 +2166,17 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
 Anyone with read access to the repository can use this endpoint.
 
 If the repository is private, OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
+            
+            :param allow_redirects: When False the redirect is not followed and its Location URL is returned.
+            :returns: The downloaded body (str for text, otherwise bytes), or the Location URL of the redirect.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/logs"
         path_params = {
@@ -2073,13 +2184,13 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
 
         if exp_status is None:
-            exp_status = [200]
+            exp_status = [200, 302]
 
         resp = client.perform_call(
             leaf=call_leaf,
@@ -2090,11 +2201,12 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             headers=header_params if header_params else None,
             context_msg=None,
             aspects=aspects,
+            allow_redirects=allow_redirects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if 300 <= resp.status_code < 400:
+            rtnval = resp.headers.get("Location")
         else:
-            rtnval = resp.json()
+            rtnval = self._read_raw_body(resp)
         return rtnval
 
     def enable_selected_repository_github_actions_organization(self, org: str, repository_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -2109,16 +2221,16 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/repositories/{repository_id}"
         path_params = {
             'org': org,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2136,8 +2248,10 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2154,16 +2268,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners/repositories/{repository_id}"
         path_params = {
             'org': org,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2181,8 +2295,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2199,9 +2315,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable"
         path_params = {
@@ -2209,7 +2325,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2227,13 +2343,15 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def force_cancel_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def force_cancel_workflow_run(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Force cancel a workflow run
             
@@ -2246,9 +2364,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel"
         path_params = {
@@ -2256,7 +2374,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2274,13 +2392,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def generate_runner_jitconfig_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def generate_runner_jitconfig_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create configuration for a just-in-time runner for an organization
             
@@ -2294,15 +2415,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/generate-jitconfig"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2320,13 +2441,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def generate_runner_jitconfig_for_repo(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def generate_runner_jitconfig_for_repo(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create configuration for a just-in-time runner for a repository
             
@@ -2340,16 +2464,16 @@ OAuth tokens and personal access tokens (classic) need the`repo` scope to use th
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/generate-jitconfig"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2367,34 +2491,40 @@ OAuth tokens and personal access tokens (classic) need the`repo` scope to use th
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def get_actions_cache_list(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, ref: Optional[str] = None, key: Optional[str] = None, sort: Optional[str] = "last_accessed_at", direction: Optional[str] = "desc", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsCacheList:
+    def get_actions_cache_list(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, ref: Optional[str] = None, key: Optional[str] = None, sort: Optional[str] = None, direction: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsCacheList:
         """
             List GitHub Actions caches for a repository
             
             Lists the GitHub Actions caches for a repository.
 
 OAuth tokens and personal access tokens (classic) need the `repo` scope to use this endpoint.
+            
+            :param sort: Not sent when None; the service then applies its default "last_accessed_at".
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/caches"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2424,12 +2554,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsCacheList.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsCacheList.from_dict(raw_data)
+        return rtnval
 
     def get_actions_cache_usage(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsCacheUsageByRepository:
         """
@@ -2446,16 +2578,16 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/cache/usage"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2473,12 +2605,14 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsCacheUsageByRepository.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsCacheUsageByRepository.from_dict(raw_data)
+        return rtnval
 
     def get_actions_cache_usage_by_repo_for_org(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -2493,15 +2627,15 @@ OAuth tokens and personal access tokens (classic) need the `read:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/cache/usage-by-repository"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -2523,8 +2657,10 @@ OAuth tokens and personal access tokens (classic) need the `read:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -2543,15 +2679,15 @@ OAuth tokens and personal access tokens (classic) need the `read:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/cache/usage"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2569,12 +2705,14 @@ OAuth tokens and personal access tokens (classic) need the `read:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsCacheUsageOrgEnterprise.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsCacheUsageOrgEnterprise.from_dict(raw_data)
+        return rtnval
 
     def get_allowed_actions_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> SelectedActions:
         """
@@ -2588,15 +2726,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/selected-actions"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2614,12 +2752,14 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = SelectedActions.from_dict(raw_data)
-        return rtnobj
+            rtnval = SelectedActions.from_dict(raw_data)
+        return rtnval
 
     def get_allowed_actions_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> SelectedActions:
         """
@@ -2633,16 +2773,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/selected-actions"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2660,12 +2800,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = SelectedActions.from_dict(raw_data)
-        return rtnobj
+            rtnval = SelectedActions.from_dict(raw_data)
+        return rtnval
 
     def get_artifact(self, owner: str, repo: str, artifact_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Artifact:
         """
@@ -2681,9 +2823,9 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/artifacts/{artifact_id}"
         path_params = {
@@ -2691,7 +2833,7 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'artifact_id': artifact_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2709,12 +2851,14 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Artifact.from_dict(raw_data)
-        return rtnobj
+            rtnval = Artifact.from_dict(raw_data)
+        return rtnval
 
     def get_artifact_and_log_retention_settings_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsArtifactAndLogRetentionResponse:
         """
@@ -2728,15 +2872,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/artifact-and-log-retention"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2754,12 +2898,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsArtifactAndLogRetentionResponse.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsArtifactAndLogRetentionResponse.from_dict(raw_data)
+        return rtnval
 
     def get_artifact_and_log_retention_settings_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsArtifactAndLogRetentionResponse:
         """
@@ -2773,16 +2919,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2800,12 +2946,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsArtifactAndLogRetentionResponse.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsArtifactAndLogRetentionResponse.from_dict(raw_data)
+        return rtnval
 
     def get_custom_oidc_sub_claim_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> OidcCustomSubRepo:
         """
@@ -2819,16 +2967,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/oidc/customization/sub"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2846,12 +2994,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = OidcCustomSubRepo.from_dict(raw_data)
-        return rtnobj
+            rtnval = OidcCustomSubRepo.from_dict(raw_data)
+        return rtnval
 
     def get_environment_public_key(self, owner: str, repo: str, environment_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsPublicKey:
         """
@@ -2868,9 +3018,9 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/secrets/public-key"
         path_params = {
@@ -2878,7 +3028,7 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2896,12 +3046,14 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsPublicKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsPublicKey.from_dict(raw_data)
+        return rtnval
 
     def get_environment_secret(self, owner: str, repo: str, environment_name: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsSecret:
         """
@@ -2917,9 +3069,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
         path_params = {
@@ -2928,7 +3080,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'environment_name': environment_name,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2946,12 +3098,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsSecret.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsSecret.from_dict(raw_data)
+        return rtnval
 
     def get_environment_variable(self, owner: str, repo: str, environment_name: str, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsVariable:
         """
@@ -2967,9 +3121,9 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
         path_params = {
@@ -2978,7 +3132,7 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             'environment_name': environment_name,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2996,12 +3150,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsVariable.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsVariable.from_dict(raw_data)
+        return rtnval
 
     def get_fork_pr_contributor_approval_permissions_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsForkPrContributorApproval:
         """
@@ -3015,15 +3171,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/fork-pr-contributor-approval"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3041,12 +3197,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsForkPrContributorApproval.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsForkPrContributorApproval.from_dict(raw_data)
+        return rtnval
 
     def get_fork_pr_contributor_approval_permissions_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsForkPrContributorApproval:
         """
@@ -3060,16 +3218,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3087,12 +3245,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsForkPrContributorApproval.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsForkPrContributorApproval.from_dict(raw_data)
+        return rtnval
 
     def get_github_actions_default_workflow_permissions_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsGetDefaultWorkflowPermissions:
         """
@@ -3108,15 +3268,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/workflow"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3134,12 +3294,14 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsGetDefaultWorkflowPermissions.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsGetDefaultWorkflowPermissions.from_dict(raw_data)
+        return rtnval
 
     def get_github_actions_default_workflow_permissions_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsGetDefaultWorkflowPermissions:
         """
@@ -3155,16 +3317,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/workflow"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3182,12 +3344,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsGetDefaultWorkflowPermissions.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsGetDefaultWorkflowPermissions.from_dict(raw_data)
+        return rtnval
 
     def get_github_actions_permissions_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsOrganizationPermissions:
         """
@@ -3201,15 +3365,15 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3227,12 +3391,14 @@ OAuth tokens and personal access tokens (classic) need the `admin:org` scope to 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsOrganizationPermissions.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsOrganizationPermissions.from_dict(raw_data)
+        return rtnval
 
     def get_github_actions_permissions_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsRepositoryPermissions:
         """
@@ -3246,16 +3412,16 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3273,12 +3439,14 @@ OAuth tokens and personal access tokens (classic) need the `repo` scope to use t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsRepositoryPermissions.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsRepositoryPermissions.from_dict(raw_data)
+        return rtnval
 
     def get_hosted_runner_for_org(self, org: str, hosted_runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsHostedRunner:
         """
@@ -3292,16 +3460,16 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
         path_params = {
             'org': org,
             'hosted_runner_id': hosted_runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3319,12 +3487,14 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsHostedRunner.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsHostedRunner.from_dict(raw_data)
+        return rtnval
 
     def get_hosted_runners_github_owned_images_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -3336,15 +3506,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/images/github-owned"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3362,8 +3532,10 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -3379,15 +3551,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/limits"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3405,12 +3577,14 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsHostedRunnerLimits.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsHostedRunnerLimits.from_dict(raw_data)
+        return rtnval
 
     def get_hosted_runners_machine_specs_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -3422,15 +3596,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/machine-sizes"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3448,8 +3622,10 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -3465,15 +3641,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/images/partner"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3491,8 +3667,10 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -3508,15 +3686,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/platforms"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3534,8 +3712,10 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -3555,9 +3735,9 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/jobs/{job_id}"
         path_params = {
@@ -3565,7 +3745,7 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'job_id': job_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3583,12 +3763,14 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Job.from_dict(raw_data)
-        return rtnobj
+            rtnval = Job.from_dict(raw_data)
+        return rtnval
 
     def get_org_public_key(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsPublicKey:
         """
@@ -3605,15 +3787,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/public-key"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3631,12 +3813,14 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsPublicKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsPublicKey.from_dict(raw_data)
+        return rtnval
 
     def get_org_secret(self, org: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> OrganizationActionsSecret:
         """
@@ -3652,16 +3836,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3679,12 +3863,14 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = OrganizationActionsSecret.from_dict(raw_data)
-        return rtnobj
+            rtnval = OrganizationActionsSecret.from_dict(raw_data)
+        return rtnval
 
     def get_org_variable(self, org: str, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> OrganizationActionsVariable:
         """
@@ -3700,16 +3886,16 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}"
         path_params = {
             'org': org,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3727,12 +3913,14 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = OrganizationActionsVariable.from_dict(raw_data)
-        return rtnobj
+            rtnval = OrganizationActionsVariable.from_dict(raw_data)
+        return rtnval
 
     def get_private_repo_fork_pr_workflows_settings_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsForkPrWorkflowsPrivateRepos:
         """
@@ -3744,15 +3932,15 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/fork-pr-workflows-private-repos"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3770,12 +3958,14 @@ OAuth tokens and personal access tokens (classic) need the`admin:org` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsForkPrWorkflowsPrivateRepos.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsForkPrWorkflowsPrivateRepos.from_dict(raw_data)
+        return rtnval
 
     def get_private_repo_fork_pr_workflows_settings_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsForkPrWorkflowsPrivateRepos:
         """
@@ -3789,16 +3979,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3816,12 +4006,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsForkPrWorkflowsPrivateRepos.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsForkPrWorkflowsPrivateRepos.from_dict(raw_data)
+        return rtnval
 
     def get_repo_public_key(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsPublicKey:
         """
@@ -3838,16 +4030,16 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/secrets/public-key"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3865,12 +4057,14 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsPublicKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsPublicKey.from_dict(raw_data)
+        return rtnval
 
     def get_repo_secret(self, owner: str, repo: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsSecret:
         """
@@ -3886,9 +4080,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/secrets/{secret_name}"
         path_params = {
@@ -3896,7 +4090,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3914,12 +4108,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsSecret.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsSecret.from_dict(raw_data)
+        return rtnval
 
     def get_repo_variable(self, owner: str, repo: str, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsVariable:
         """
@@ -3935,9 +4131,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/variables/{name}"
         path_params = {
@@ -3945,7 +4141,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -3963,12 +4159,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsVariable.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsVariable.from_dict(raw_data)
+        return rtnval
 
     def get_self_hosted_runner_for_org(self, org: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Runner:
         """
@@ -3984,16 +4182,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4011,12 +4209,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Runner.from_dict(raw_data)
-        return rtnobj
+            rtnval = Runner.from_dict(raw_data)
+        return rtnval
 
     def get_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Runner:
         """
@@ -4032,9 +4232,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}"
         path_params = {
@@ -4042,7 +4242,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4060,12 +4260,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Runner.from_dict(raw_data)
-        return rtnobj
+            rtnval = Runner.from_dict(raw_data)
+        return rtnval
 
     def get_self_hosted_runner_group_for_org(self, org: str, runner_group_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RunnerGroupsOrg:
         """
@@ -4079,16 +4281,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4106,12 +4308,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RunnerGroupsOrg.from_dict(raw_data)
-        return rtnobj
+            rtnval = RunnerGroupsOrg.from_dict(raw_data)
+        return rtnval
 
     def get_self_hosted_runners_permissions_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> SelfHostedRunnersSettings:
         """
@@ -4125,15 +4329,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4151,12 +4355,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = SelfHostedRunnersSettings.from_dict(raw_data)
-        return rtnobj
+            rtnval = SelfHostedRunnersSettings.from_dict(raw_data)
+        return rtnval
 
     def get_workflow(self, owner: str, repo: str, workflow_id: Union[int, str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Workflow:
         """
@@ -4173,9 +4379,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}"
         path_params = {
@@ -4183,7 +4389,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4201,12 +4407,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Workflow.from_dict(raw_data)
-        return rtnobj
+            rtnval = Workflow.from_dict(raw_data)
+        return rtnval
 
     def get_workflow_access_to_repository(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ActionsWorkflowAccessToRepository:
         """
@@ -4222,16 +4430,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/access"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4249,14 +4457,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsWorkflowAccessToRepository.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsWorkflowAccessToRepository.from_dict(raw_data)
+        return rtnval
 
-    def get_workflow_run(self, owner: str, repo: str, run_id: int, *, exclude_pull_requests: Optional[bool] = False, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowRun:
+    def get_workflow_run(self, owner: str, repo: str, run_id: int, *, exclude_pull_requests: Optional[bool] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowRun:
         """
             Get a workflow run
             
@@ -4265,14 +4475,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
 Anyone with read access to the repository can use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
+            
+            :param exclude_pull_requests: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}"
         path_params = {
@@ -4280,11 +4492,11 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if exclude_pull_requests is not None:
-            query_params['exclude_pull_requests'] = exclude_pull_requests
+            query_params['exclude_pull_requests'] = str(exclude_pull_requests).lower() if isinstance(exclude_pull_requests, bool) else exclude_pull_requests
 
 
         if exp_status is None:
@@ -4300,14 +4512,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WorkflowRun.from_dict(raw_data)
-        return rtnobj
+            rtnval = WorkflowRun.from_dict(raw_data)
+        return rtnval
 
-    def get_workflow_run_attempt(self, owner: str, repo: str, run_id: int, attempt_number: int, *, exclude_pull_requests: Optional[bool] = False, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowRun:
+    def get_workflow_run_attempt(self, owner: str, repo: str, run_id: int, attempt_number: int, *, exclude_pull_requests: Optional[bool] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowRun:
         """
             Get a workflow run attempt
             
@@ -4316,14 +4530,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
 Anyone with read access to the repository can use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
+            
+            :param exclude_pull_requests: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}"
         path_params = {
@@ -4332,11 +4548,11 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'run_id': run_id,
             'attempt_number': attempt_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if exclude_pull_requests is not None:
-            query_params['exclude_pull_requests'] = exclude_pull_requests
+            query_params['exclude_pull_requests'] = str(exclude_pull_requests).lower() if isinstance(exclude_pull_requests, bool) else exclude_pull_requests
 
 
         if exp_status is None:
@@ -4352,12 +4568,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WorkflowRun.from_dict(raw_data)
-        return rtnobj
+            rtnval = WorkflowRun.from_dict(raw_data)
+        return rtnval
 
     def get_workflow_run_usage(self, owner: str, repo: str, run_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowRunUsage:
         """
@@ -4376,9 +4594,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/timing"
         path_params = {
@@ -4386,7 +4604,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4404,12 +4622,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WorkflowRunUsage.from_dict(raw_data)
-        return rtnobj
+            rtnval = WorkflowRunUsage.from_dict(raw_data)
+        return rtnval
 
     def get_workflow_usage(self, owner: str, repo: str, workflow_id: Union[int, str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WorkflowUsage:
         """
@@ -4430,9 +4650,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing"
         path_params = {
@@ -4440,7 +4660,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4458,12 +4678,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WorkflowUsage.from_dict(raw_data)
-        return rtnobj
+            rtnval = WorkflowUsage.from_dict(raw_data)
+        return rtnval
 
     def list_artifacts_for_repo(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, name: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -4479,16 +4701,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/artifacts"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4512,8 +4734,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4534,9 +4758,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/secrets"
         path_params = {
@@ -4544,7 +4768,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4566,8 +4790,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4587,9 +4813,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/variables"
         path_params = {
@@ -4597,7 +4823,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4619,8 +4845,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4638,16 +4866,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/hosted-runners"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4669,8 +4897,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4688,15 +4918,15 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runner:or
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4718,14 +4948,16 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runner:or
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def list_jobs_for_workflow_run(self, owner: str, repo: str, run_id: int, *, filter: Optional[str] = "latest", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def list_jobs_for_workflow_run(self, owner: str, repo: str, run_id: int, *, filter: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             List jobs for a workflow run
             
@@ -4735,14 +4967,16 @@ about using parameters, see [Parameters](https://docs.github.com/rest/guides/get
 Anyone with read access to the repository can use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
+            
+            :param filter: Not sent when None; the service then applies its default "latest".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/jobs"
         path_params = {
@@ -4750,7 +4984,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if filter is not None:
@@ -4774,8 +5008,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4796,9 +5032,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs"
         path_params = {
@@ -4807,7 +5043,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'run_id': run_id,
             'attempt_number': attempt_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4829,14 +5065,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def list_labels_for_self_hosted_runner_for_org(self, org: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def list_labels_for_self_hosted_runner_for_org(self, org: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             List labels for a self-hosted runner for an organization
             
@@ -4850,16 +5088,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}/labels"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4877,13 +5115,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def list_labels_for_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def list_labels_for_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             List labels for a self-hosted runner for a repository
             
@@ -4897,9 +5138,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
         path_params = {
@@ -4907,7 +5148,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -4925,10 +5166,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def list_org_secrets(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -4946,15 +5190,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -4976,8 +5220,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -4997,15 +5243,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5027,8 +5273,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5048,9 +5296,9 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
         path_params = {
@@ -5058,7 +5306,7 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -5076,9 +5324,15 @@ If the repository is private, OAuth tokens and personal access tokens (classic) 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, PendingDeployment) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, PendingDeployment) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_repo_access_to_self_hosted_runner_group_in_org(self, org: str, runner_group_id: int, *, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -5092,16 +5346,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -5123,8 +5377,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5145,16 +5401,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/organization-secrets"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5176,8 +5432,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5197,16 +5455,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/organization-variables"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5228,8 +5486,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5250,16 +5510,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/secrets"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5281,8 +5541,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5302,16 +5564,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/variables"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5333,8 +5595,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5354,16 +5618,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5385,8 +5649,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5404,9 +5670,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/approvals"
         path_params = {
@@ -5414,7 +5680,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -5432,9 +5698,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, EnvironmentApprovals) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, EnvironmentApprovals) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_runner_applications_for_org(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[RunnerApplication]:
         """
@@ -5450,15 +5722,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/downloads"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -5476,9 +5748,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, RunnerApplication) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, RunnerApplication) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_runner_applications_for_repo(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[RunnerApplication]:
         """
@@ -5494,16 +5772,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/downloads"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -5521,9 +5799,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, RunnerApplication) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, RunnerApplication) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_selected_repos_for_org_secret(self, org: str, secret_name: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -5540,16 +5824,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}/repositories"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -5571,8 +5855,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5593,16 +5879,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}/repositories"
         path_params = {
             'org': org,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -5624,8 +5910,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5643,15 +5931,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/repositories"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5673,8 +5961,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5692,15 +5982,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners/repositories"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5722,8 +6012,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5741,15 +6033,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5773,8 +6065,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5794,15 +6088,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if name is not None:
@@ -5826,8 +6120,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5847,16 +6143,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if name is not None:
@@ -5880,8 +6176,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5899,16 +6197,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/runners"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5930,8 +6228,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -5951,9 +6251,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/artifacts"
         path_params = {
@@ -5961,7 +6261,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -5985,14 +6285,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def list_workflow_runs(self, owner: str, repo: str, workflow_id: Union[int, str], *, actor: Optional[str] = None, branch: Optional[str] = None, event: Optional[str] = None, status: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, created: Optional[str] = None, exclude_pull_requests: Optional[bool] = False, check_suite_id: Optional[int] = None, head_sha: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def list_workflow_runs(self, owner: str, repo: str, workflow_id: Union[int, str], *, actor: Optional[str] = None, branch: Optional[str] = None, event: Optional[str] = None, status: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, created: Optional[str] = None, exclude_pull_requests: Optional[bool] = None, check_suite_id: Optional[int] = None, head_sha: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             List workflow runs for a workflow
             
@@ -6003,14 +6305,16 @@ Anyone with read access to the repository can use this endpoint
 OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
 
 This endpoint will return up to 1,000 results for each search when using the following parameters: `actor`, `branch`, `check_suite_id`, `created`, `event`, `head_sha`, `status`.
+            
+            :param exclude_pull_requests: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
         path_params = {
@@ -6018,7 +6322,7 @@ This endpoint will return up to 1,000 results for each search when using the fol
             'repo': repo,
             'workflow_id': workflow_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if actor is not None:
@@ -6036,7 +6340,7 @@ This endpoint will return up to 1,000 results for each search when using the fol
         if created is not None:
             query_params['created'] = created
         if exclude_pull_requests is not None:
-            query_params['exclude_pull_requests'] = exclude_pull_requests
+            query_params['exclude_pull_requests'] = str(exclude_pull_requests).lower() if isinstance(exclude_pull_requests, bool) else exclude_pull_requests
         if check_suite_id is not None:
             query_params['check_suite_id'] = check_suite_id
         if head_sha is not None:
@@ -6056,14 +6360,16 @@ This endpoint will return up to 1,000 results for each search when using the fol
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def list_workflow_runs_for_repo(self, owner: str, repo: str, *, actor: Optional[str] = None, branch: Optional[str] = None, event: Optional[str] = None, status: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, created: Optional[str] = None, exclude_pull_requests: Optional[bool] = False, check_suite_id: Optional[int] = None, head_sha: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def list_workflow_runs_for_repo(self, owner: str, repo: str, *, actor: Optional[str] = None, branch: Optional[str] = None, event: Optional[str] = None, status: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, created: Optional[str] = None, exclude_pull_requests: Optional[bool] = None, check_suite_id: Optional[int] = None, head_sha: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             List workflow runs for a repository
             
@@ -6074,21 +6380,23 @@ Anyone with read access to the repository can use this endpoint.
 OAuth app tokens and personal access tokens (classic) need the `repo` scope to use this endpoint with a private repository.
 
 This endpoint will return up to 1,000 results for each search when using the following parameters: `actor`, `branch`, `check_suite_id`, `created`, `event`, `head_sha`, `status`.
+            
+            :param exclude_pull_requests: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if actor is not None:
@@ -6106,7 +6414,7 @@ This endpoint will return up to 1,000 results for each search when using the fol
         if created is not None:
             query_params['created'] = created
         if exclude_pull_requests is not None:
-            query_params['exclude_pull_requests'] = exclude_pull_requests
+            query_params['exclude_pull_requests'] = str(exclude_pull_requests).lower() if isinstance(exclude_pull_requests, bool) else exclude_pull_requests
         if check_suite_id is not None:
             query_params['check_suite_id'] = check_suite_id
         if head_sha is not None:
@@ -6126,14 +6434,16 @@ This endpoint will return up to 1,000 results for each search when using the fol
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def re_run_job_for_workflow_run(self, owner: str, repo: str, job_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def re_run_job_for_workflow_run(self, owner: str, repo: str, job_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Re-run a job from a workflow run
             
@@ -6145,9 +6455,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/jobs/{job_id}/rerun"
         path_params = {
@@ -6155,7 +6465,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'job_id': job_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6173,13 +6483,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def re_run_workflow(self, owner: str, repo: str, run_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def re_run_workflow(self, owner: str, repo: str, run_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Re-run a workflow
             
@@ -6191,9 +6504,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun"
         path_params = {
@@ -6201,7 +6514,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6219,13 +6532,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def re_run_workflow_failed_jobs(self, owner: str, repo: str, run_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def re_run_workflow_failed_jobs(self, owner: str, repo: str, run_id: int, body: Optional[Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Re-run failed jobs from a workflow run
             
@@ -6237,9 +6553,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs"
         path_params = {
@@ -6247,7 +6563,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6265,13 +6581,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def remove_all_custom_labels_from_self_hosted_runner_for_org(self, org: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def remove_all_custom_labels_from_self_hosted_runner_for_org(self, org: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Remove all custom labels from a self-hosted runner for an organization
             
@@ -6286,16 +6605,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}/labels"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6313,13 +6632,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def remove_all_custom_labels_from_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def remove_all_custom_labels_from_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Remove all custom labels from a self-hosted runner for a repository
             
@@ -6334,9 +6656,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
         path_params = {
@@ -6344,7 +6666,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6362,13 +6684,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def remove_custom_label_from_self_hosted_runner_for_org(self, org: str, runner_id: int, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def remove_custom_label_from_self_hosted_runner_for_org(self, org: str, runner_id: int, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Remove a custom label from a self-hosted runner for an organization
             
@@ -6386,9 +6711,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}/labels/{name}"
         path_params = {
@@ -6396,7 +6721,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'runner_id': runner_id,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6414,13 +6739,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def remove_custom_label_from_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def remove_custom_label_from_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Remove a custom label from a self-hosted runner for a repository
             
@@ -6438,9 +6766,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}"
         path_params = {
@@ -6449,7 +6777,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'runner_id': runner_id,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6467,10 +6795,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def remove_repo_access_to_self_hosted_runner_group_in_org(self, org: str, runner_group_id: int, repository_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -6485,9 +6816,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}"
         path_params = {
@@ -6495,7 +6826,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'runner_group_id': runner_group_id,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6513,8 +6844,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -6535,9 +6868,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
         path_params = {
@@ -6545,7 +6878,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'secret_name': secret_name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6563,8 +6896,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -6585,9 +6920,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
         path_params = {
@@ -6595,7 +6930,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'name': name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6613,8 +6948,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -6631,9 +6968,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/runners/{runner_id}"
         path_params = {
@@ -6641,7 +6978,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'runner_group_id': runner_group_id,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6659,8 +6996,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -6680,9 +7019,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule"
         path_params = {
@@ -6690,7 +7029,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6708,8 +7047,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -6728,9 +7069,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
         path_params = {
@@ -6738,7 +7079,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'run_id': run_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6756,11 +7097,17 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Deployment) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Deployment) for item in raw_data]
+            rtnval = items
+        return rtnval
 
-    def set_allowed_actions_organization(self, org: str, body: SelectedActions, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_allowed_actions_organization(self, org: str, body: Union[SelectedActions, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set allowed actions and reusable workflows for an organization
             
@@ -6772,15 +7119,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/selected-actions"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6798,13 +7145,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_allowed_actions_repository(self, owner: str, repo: str, body: SelectedActions, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_allowed_actions_repository(self, owner: str, repo: str, body: Union[SelectedActions, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set allowed actions and reusable workflows for a repository
             
@@ -6816,16 +7165,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/selected-actions"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6843,13 +7192,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_artifact_and_log_retention_settings_organization(self, org: str, body: ActionsArtifactAndLogRetention, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_artifact_and_log_retention_settings_organization(self, org: str, body: Union[ActionsArtifactAndLogRetention, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set artifact and log retention settings for an organization
             
@@ -6861,15 +7212,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/artifact-and-log-retention"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6887,13 +7238,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_artifact_and_log_retention_settings_repository(self, owner: str, repo: str, body: ActionsArtifactAndLogRetention, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_artifact_and_log_retention_settings_repository(self, owner: str, repo: str, body: Union[ActionsArtifactAndLogRetention, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set artifact and log retention settings for a repository
             
@@ -6905,16 +7258,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/artifact-and-log-retention"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6932,13 +7285,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_custom_labels_for_self_hosted_runner_for_org(self, org: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_custom_labels_for_self_hosted_runner_for_org(self, org: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Set custom labels for a self-hosted runner for an organization
             
@@ -6953,16 +7308,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runners/{runner_id}/labels"
         path_params = {
             'org': org,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -6980,13 +7335,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def set_custom_labels_for_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_custom_labels_for_self_hosted_runner_for_repo(self, owner: str, repo: str, runner_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Set custom labels for a self-hosted runner for a repository
             
@@ -7001,9 +7359,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
         path_params = {
@@ -7011,7 +7369,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'runner_id': runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7029,13 +7387,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def set_custom_oidc_sub_claim_for_repo(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_custom_oidc_sub_claim_for_repo(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Set the customization template for an OIDC subject claim for a repository
             
@@ -7047,16 +7408,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/oidc/customization/sub"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7074,13 +7435,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def set_fork_pr_contributor_approval_permissions_organization(self, org: str, body: ActionsForkPrContributorApproval, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_fork_pr_contributor_approval_permissions_organization(self, org: str, body: Union[ActionsForkPrContributorApproval, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set fork PR contributor approval permissions for an organization
             
@@ -7092,15 +7456,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/fork-pr-contributor-approval"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7118,13 +7482,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_fork_pr_contributor_approval_permissions_repository(self, owner: str, repo: str, body: ActionsForkPrContributorApproval, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_fork_pr_contributor_approval_permissions_repository(self, owner: str, repo: str, body: Union[ActionsForkPrContributorApproval, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set fork PR contributor approval permissions for a repository
             
@@ -7136,16 +7502,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7163,13 +7529,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_github_actions_default_workflow_permissions_organization(self, org: str, body: ActionsSetDefaultWorkflowPermissions, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_github_actions_default_workflow_permissions_organization(self, org: str, body: Union[ActionsSetDefaultWorkflowPermissions, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set default workflow permissions for an organization
             
@@ -7183,15 +7551,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/workflow"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7209,13 +7577,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_github_actions_default_workflow_permissions_repository(self, owner: str, repo: str, body: ActionsSetDefaultWorkflowPermissions, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_github_actions_default_workflow_permissions_repository(self, owner: str, repo: str, body: Union[ActionsSetDefaultWorkflowPermissions, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set default workflow permissions for a repository
             
@@ -7229,16 +7599,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/workflow"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7256,8 +7626,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7274,15 +7646,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7300,8 +7672,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7318,16 +7692,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7345,13 +7719,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_private_repo_fork_pr_workflows_settings_organization(self, org: str, body: ActionsForkPrWorkflowsPrivateReposRequest, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_private_repo_fork_pr_workflows_settings_organization(self, org: str, body: Union[ActionsForkPrWorkflowsPrivateReposRequest, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set private repo fork PR workflow settings for an organization
             
@@ -7361,15 +7737,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/fork-pr-workflows-private-repos"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7387,13 +7763,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_private_repo_fork_pr_workflows_settings_repository(self, owner: str, repo: str, body: ActionsForkPrWorkflowsPrivateReposRequest, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_private_repo_fork_pr_workflows_settings_repository(self, owner: str, repo: str, body: Union[ActionsForkPrWorkflowsPrivateReposRequest, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set private repo fork PR workflow settings for a repository
             
@@ -7405,16 +7783,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/fork-pr-workflows-private-repos"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7432,8 +7810,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7450,16 +7830,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/repositories"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7477,8 +7857,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7499,16 +7881,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/secrets/{secret_name}/repositories"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7526,8 +7908,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7548,16 +7932,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}/repositories"
         path_params = {
             'org': org,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7575,8 +7959,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7594,15 +7980,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/repositories"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7620,8 +8006,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7638,15 +8026,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners/repositories"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7664,8 +8052,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7682,16 +8072,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}/runners"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7709,8 +8099,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7727,15 +8119,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/permissions/self-hosted-runners"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7753,13 +8145,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def set_workflow_access_to_repository(self, owner: str, repo: str, body: ActionsWorkflowAccessToRepository, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def set_workflow_access_to_repository(self, owner: str, repo: str, body: Union[ActionsWorkflowAccessToRepository, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Set the level of access for workflows outside of the repository
             
@@ -7773,16 +8167,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/permissions/access"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7800,8 +8194,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7820,9 +8216,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
         path_params = {
@@ -7831,7 +8227,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'name': name,
             'environment_name': environment_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7849,8 +8245,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7866,16 +8264,16 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
         path_params = {
             'org': org,
             'hosted_runner_id': hosted_runner_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7893,12 +8291,14 @@ OAuth app tokens and personal access tokens (classic) need the `manage_runners:o
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ActionsHostedRunner.from_dict(raw_data)
-        return rtnobj
+            rtnval = ActionsHostedRunner.from_dict(raw_data)
+        return rtnval
 
     def update_org_variable(self, org: str, name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -7914,16 +8314,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/variables/{name}"
         path_params = {
             'org': org,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7941,8 +8341,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -7961,9 +8363,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/actions/variables/{name}"
         path_params = {
@@ -7971,7 +8373,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'name': name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -7989,8 +8391,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -8007,16 +8411,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/actions/runner-groups/{runner_group_id}"
         path_params = {
             'org': org,
             'runner_group_id': runner_group_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -8034,9 +8438,11 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RunnerGroupsOrg.from_dict(raw_data)
-        return rtnobj
+            rtnval = RunnerGroupsOrg.from_dict(raw_data)
+        return rtnval

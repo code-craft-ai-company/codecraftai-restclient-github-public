@@ -19,6 +19,9 @@ from ccai.restclient.github.public.schemas.codescanning import CodeScanningOrgan
 from ccai.restclient.github.public.schemas.codescanning import CodeScanningSarifsStatus
 from ccai.restclient.github.public.schemas.codescanning import CodeScanningVariantAnalysis
 from ccai.restclient.github.public.schemas.codescanning import CodeScanningVariantAnalysisRepoTask
+from ccai.restclient.github.public.schemas.codescanningautofixcommitsresponse import CodeScanningAutofixCommitsResponse
+from ccai.restclient.github.public.schemas.codescanningdefaultsetupupdateresponse import CodeScanningDefaultSetupUpdateResponse
+from ccai.restclient.github.public.schemas.codescanningsarifsreceipt import CodeScanningSarifsReceipt
 
 
 class CodeScanningApiGroup(RestApiGroup):
@@ -26,7 +29,7 @@ class CodeScanningApiGroup(RestApiGroup):
         Retrieve code scanning alerts from a repository.
     """
 
-    def commit_autofix(self, owner: str, repo: str, alert_number: int, body: CodeScanningAutofixCommits, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def commit_autofix(self, owner: str, repo: str, alert_number: int, body: Union[CodeScanningAutofixCommits, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAutofixCommitsResponse:
         """
             Commit an autofix for a code scanning alert
             
@@ -40,9 +43,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits"
         path_params = {
@@ -50,7 +53,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -68,10 +71,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = CodeScanningAutofixCommitsResponse.from_dict(raw_data)
         return rtnval
 
     def create_autofix(self, owner: str, repo: str, alert_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAutofix:
@@ -90,9 +96,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
         path_params = {
@@ -100,7 +106,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -118,14 +124,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAutofix.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAutofix.from_dict(raw_data)
+        return rtnval
 
-    def create_variant_analysis(self, owner: str, repo: str, body: Union[str, str, str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_variant_analysis(self, owner: str, repo: str, body: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningVariantAnalysis:
         """
             Create a CodeQL variant analysis
             
@@ -142,16 +150,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/variant-analyses"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -169,10 +177,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = CodeScanningVariantAnalysis.from_dict(raw_data)
         return rtnval
 
     def delete_analysis(self, owner: str, repo: str, analysis_id: int, *, confirm_delete: Optional[Optional[str]] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAnalysisDeletion:
@@ -248,9 +259,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}"
         path_params = {
@@ -258,7 +269,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'analysis_id': analysis_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if confirm_delete is not None:
@@ -278,12 +289,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAnalysisDeletion.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAnalysisDeletion.from_dict(raw_data)
+        return rtnval
 
     def delete_codeql_database(self, owner: str, repo: str, language: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -297,9 +310,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
         path_params = {
@@ -307,7 +320,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'language': language,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -325,8 +338,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -343,9 +358,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"
         path_params = {
@@ -353,7 +368,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -371,12 +386,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAlert.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAlert.from_dict(raw_data)
+        return rtnval
 
     def get_analysis(self, owner: str, repo: str, analysis_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAnalysis:
         """
@@ -404,9 +421,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}"
         path_params = {
@@ -414,7 +431,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'analysis_id': analysis_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -432,12 +449,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAnalysis.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAnalysis.from_dict(raw_data)
+        return rtnval
 
     def get_autofix(self, owner: str, repo: str, alert_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAutofix:
         """
@@ -451,9 +470,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
         path_params = {
@@ -461,7 +480,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -479,12 +498,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAutofix.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAutofix.from_dict(raw_data)
+        return rtnval
 
     def get_codeql_database(self, owner: str, repo: str, language: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningCodeqlDatabase:
         """
@@ -504,9 +525,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
         path_params = {
@@ -514,7 +535,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'language': language,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -532,12 +553,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningCodeqlDatabase.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningCodeqlDatabase.from_dict(raw_data)
+        return rtnval
 
     def get_default_setup(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningDefaultSetup:
         """
@@ -551,16 +574,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/default-setup"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -578,12 +601,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningDefaultSetup.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningDefaultSetup.from_dict(raw_data)
+        return rtnval
 
     def get_sarif(self, owner: str, repo: str, sarif_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningSarifsStatus:
         """
@@ -596,9 +621,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/sarifs/{sarif_id}"
         path_params = {
@@ -606,7 +631,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'sarif_id': sarif_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -624,12 +649,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningSarifsStatus.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningSarifsStatus.from_dict(raw_data)
+        return rtnval
 
     def get_variant_analysis(self, owner: str, repo: str, codeql_variant_analysis_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningVariantAnalysis:
         """
@@ -643,9 +670,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}"
         path_params = {
@@ -653,7 +680,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'codeql_variant_analysis_id': codeql_variant_analysis_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -671,12 +698,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningVariantAnalysis.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningVariantAnalysis.from_dict(raw_data)
+        return rtnval
 
     def get_variant_analysis_repo_task(self, owner: str, repo: str, codeql_variant_analysis_id: int, repo_owner: str, repo_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningVariantAnalysisRepoTask:
         """
@@ -690,9 +719,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}/repos/{repo_owner}/{repo_name}"
         path_params = {
@@ -702,7 +731,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo_owner': repo_owner,
             'repo_name': repo_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -720,12 +749,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningVariantAnalysisRepoTask.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningVariantAnalysisRepoTask.from_dict(raw_data)
+        return rtnval
 
     def list_alert_instances(self, owner: str, repo: str, alert_number: int, *, page: Optional[int] = 1, per_page: Optional[int] = 30, ref: Optional[str] = None, pr: Optional[int] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningAlertInstance]:
         """
@@ -739,9 +770,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances"
         path_params = {
@@ -749,7 +780,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -775,12 +806,17 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeScanningAlertInstance) for item in raw_data]
-        rtnval = PagedList[CodeScanningAlertInstance](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeScanningAlertInstance]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeScanningAlertInstance) for item in raw_data]
+            rtnval = PagedList[CodeScanningAlertInstance](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_alerts_for_org(self, org: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, before: Optional[str] = None, after: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = "desc", state: Optional[str] = None, sort: Optional[str] = "created", severity: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningOrganizationAlertItems]:
+    def list_alerts_for_org(self, org: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, before: Optional[str] = None, after: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = None, state: Optional[str] = None, sort: Optional[str] = None, severity: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningOrganizationAlertItems]:
         """
             List code scanning alerts for an organization
             
@@ -789,20 +825,23 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
 The authenticated user must be an owner or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `security_events` or `repo`s cope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/code-scanning/alerts"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if tool_name is not None:
@@ -840,12 +879,17 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeScanningOrganizationAlertItems) for item in raw_data]
-        rtnval = PagedList[CodeScanningOrganizationAlertItems](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeScanningOrganizationAlertItems]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeScanningOrganizationAlertItems) for item in raw_data]
+            rtnval = PagedList[CodeScanningOrganizationAlertItems](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_alerts_for_repo(self, owner: str, repo: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, ref: Optional[str] = None, pr: Optional[int] = None, direction: Optional[str] = "desc", before: Optional[str] = None, after: Optional[str] = None, sort: Optional[str] = "created", state: Optional[str] = None, severity: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningAlertItems]:
+    def list_alerts_for_repo(self, owner: str, repo: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, ref: Optional[str] = None, pr: Optional[int] = None, direction: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, sort: Optional[str] = None, state: Optional[str] = None, severity: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningAlertItems]:
         """
             List code scanning alerts for a repository
             
@@ -856,21 +900,24 @@ This provides details of the most recent instance of this alert
 for the default branch (or for the specified Git reference if you used `ref` in the request).
 
 OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if tool_name is not None:
@@ -912,9 +959,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeScanningAlertItems) for item in raw_data]
-        rtnval = PagedList[CodeScanningAlertItems](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeScanningAlertItems]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeScanningAlertItems) for item in raw_data]
+            rtnval = PagedList[CodeScanningAlertItems](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_codeql_databases(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[CodeScanningCodeqlDatabase]:
@@ -929,16 +981,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/codeql/databases"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -956,11 +1008,17 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeScanningCodeqlDatabase) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeScanningCodeqlDatabase) for item in raw_data]
+            rtnval = items
+        return rtnval
 
-    def list_recent_analyses(self, owner: str, repo: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, pr: Optional[int] = None, ref: Optional[str] = None, sarif_id: Optional[str] = None, direction: Optional[str] = "desc", sort: Optional[str] = "created", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningAnalysis]:
+    def list_recent_analyses(self, owner: str, repo: str, *, tool_name: Optional[str] = None, tool_guid: Optional[Optional[str]] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, pr: Optional[int] = None, ref: Optional[str] = None, sarif_id: Optional[str] = None, direction: Optional[str] = None, sort: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CodeScanningAnalysis]:
         """
             List code scanning analyses for a repository
             
@@ -979,21 +1037,24 @@ and `0` is returned in this field.
 > **Closing down notice:** The `tool_name` field is closing down and will, in future, not be included in the response for this endpoint. The example response reflects this change. The tool name can now be found inside the `tool` field.
 
 OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/analyses"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if tool_name is not None:
@@ -1029,9 +1090,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CodeScanningAnalysis) for item in raw_data]
-        rtnval = PagedList[CodeScanningAnalysis](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CodeScanningAnalysis]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CodeScanningAnalysis) for item in raw_data]
+            rtnval = PagedList[CodeScanningAnalysis](items, dict(resp.headers), raw_data)
         return rtnval
 
     def update_alert(self, owner: str, repo: str, alert_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningAlert:
@@ -1045,9 +1111,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"
         path_params = {
@@ -1055,7 +1121,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1073,14 +1139,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CodeScanningAlert.from_dict(raw_data)
-        return rtnobj
+            rtnval = CodeScanningAlert.from_dict(raw_data)
+        return rtnval
 
-    def update_default_setup(self, owner: str, repo: str, body: CodeScanningDefaultSetupUpdate, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def update_default_setup(self, owner: str, repo: str, body: Union[CodeScanningDefaultSetupUpdate, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[Dict[str, Any], CodeScanningDefaultSetupUpdateResponse]:
         """
             Update a code scanning default setup configuration
             
@@ -1092,16 +1160,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/default-setup"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1119,14 +1187,19 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Dict[str, Any].from_dict(raw_data)
-        return rtnobj
+            if resp.status_code == 202:
+                rtnval = CodeScanningDefaultSetupUpdateResponse.from_dict(raw_data)
+            else:
+                rtnval = self._parse_item(raw_data, Dict[str, Any])
+        return rtnval
 
-    def upload_sarif(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def upload_sarif(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CodeScanningSarifsReceipt:
         """
             Upload an analysis as SARIF data
             
@@ -1169,16 +1242,16 @@ This endpoint is limited to 1,000 requests per hour for each user or app install
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/code-scanning/sarifs"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1196,8 +1269,11 @@ This endpoint is limited to 1,000 requests per hour for each user or app install
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = CodeScanningSarifsReceipt.from_dict(raw_data)
         return rtnval

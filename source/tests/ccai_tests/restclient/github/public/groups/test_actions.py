@@ -60,7 +60,7 @@ class ActionsGroupWireTests(unittest.TestCase):
             method="GET",
             template="/repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs",
             path_params={"owner": "octocat", "repo": "Hello-World", "workflow_id": "blank.yaml"},
-            params={"branch": "main", "status": "completed", "per_page": 5, "page": 1, "exclude_pull_requests": False},
+            params={"branch": "main", "status": "completed", "per_page": 5, "page": 1},
         )
         self.assertEqual(found["total_count"], 1)
         self.assertEqual(found["workflow_runs"][0]["id"], 30433642)
@@ -76,7 +76,7 @@ class ActionsGroupWireTests(unittest.TestCase):
             method="GET",
             template="/repos/{owner}/{repo}/actions/runs/{run_id}",
             path_params={"owner": "octocat", "repo": "Hello-World", "run_id": 30433642},
-            params={"exclude_pull_requests": True},
+            params={"exclude_pull_requests": "true"},
         )
         self.assertIsInstance(found, WorkflowRun)
         self.assertEqual(found.conclusion, "success")

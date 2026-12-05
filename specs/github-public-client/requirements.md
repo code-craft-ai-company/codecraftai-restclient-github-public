@@ -47,6 +47,10 @@ tokens and legacy username/password flows.
 6. THE SYSTEM SHALL build the authenticated `requests.Session` in
    `GithubRestClientBase.authenticate` and SHALL NOT issue a login round trip
    (GitHub authenticates per request via headers).
+7. WHEN `authenticate()` is called with a `GithubAppCredential` THE SYSTEM SHALL
+   raise `ConfigurationError` naming the supported credential types; GitHub App
+   authentication (a signed JWT exchanged for an installation token) is not
+   implemented.
 
 ### Requirement 2: Cover the Public API Surface by Tag Group
 
@@ -124,9 +128,15 @@ that a 204 does not surface as a JSON decode error.
 
 #### Acceptance Criteria
 
-1. WHEN a response carries status 204 or 205 THE SYSTEM SHALL return `None`
-   without attempting to decode a body.
-2. WHEN a response carries status 202 with a zero-length body THE SYSTEM SHALL
+1. WHEN a response carries status 204 or 205, or a 2xx status with a
+   zero-length body, THE SYSTEM SHALL NOT attempt to decode a body and SHALL
+   return an empty result for a list operation (an empty `PagedList` for a
+   paged operation, an empty list otherwise) and `None` for every other
+   operation.
+2. WHEN a list operation receives status 202 and 202 is not the status its
+   list is declared for (for example GitHub statistics still being computed)
+   THE SYSTEM SHALL return `None`, so "not ready yet" is distinguishable from
+   "no data"; any other operation receiving 202 with a zero-length body SHALL
    return `None`.
 3. OTHERWISE THE SYSTEM SHALL decode the response body as JSON.
 
@@ -164,8 +174,19 @@ classification to behave identically to every other ccai REST client.
 4. WHEN the response status is outside `exp_status` THE SYSTEM SHALL log the
    formatted error and raise the typed exception selected by
    `raise_for_http_status` from `codecraftai-errors`.
-5. WHEN a call fails with `HttpForbiddenError` THE SYSTEM SHALL discard the
-   session and re-authenticate exactly once before bubbling the failure.
+5. WHEN a response carries status 401 that is not in `exp_status` THE SYSTEM
+   SHALL discard the session, re-authenticate exactly once and re-send the call
+   before raising. A 403 (GitHub uses it for rate limits and missing
+   permissions) SHALL be raised without re-authenticating
+   (`GithubRestClientBase.AUTHENTICATION_FAILURE_STATUSES = (401,)`).
+6. WHEN a response outside `exp_status` is a rate-limit answer (a 429, or a 403
+   carrying `Retry-After`, `X-RateLimit-Remaining: 0` or a "rate limit"
+   message) THE SYSTEM SHALL raise a `GithubRateLimitError` that is still an
+   instance of the typed exception for that status and exposes `retry_after`,
+   `rate_limit_limit`, `rate_limit_remaining`, `rate_limit_reset`,
+   `rate_limit_used`, `rate_limit_resource` and the raw `rate_limit_headers`.
+   THE SYSTEM SHALL NOT wait or re-send on its own; backing off is the caller's
+   decision.
 
 ### Requirement 8: Regenerate the Client from the Specification
 

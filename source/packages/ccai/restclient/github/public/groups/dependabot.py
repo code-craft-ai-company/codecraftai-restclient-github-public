@@ -32,9 +32,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
         path_params = {
@@ -42,7 +42,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'secret_name': secret_name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -60,13 +60,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def create_or_update_org_secret(self, org: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_or_update_org_secret(self, org: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create or update an organization secret
             
@@ -79,16 +81,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -106,13 +108,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_or_update_repo_secret(self, owner: str, repo: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_or_update_repo_secret(self, owner: str, repo: str, secret_name: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create or update a repository secret
             
@@ -125,9 +130,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
         path_params = {
@@ -135,7 +140,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -153,10 +158,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def delete_org_secret(self, org: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -171,16 +179,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -198,8 +206,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -216,9 +226,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
         path_params = {
@@ -226,7 +236,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -244,8 +254,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -260,9 +272,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/alerts/{alert_number}"
         path_params = {
@@ -270,7 +282,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -288,12 +300,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotAlert.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotAlert.from_dict(raw_data)
+        return rtnval
 
     def get_org_public_key(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> DependabotPublicKey:
         """
@@ -308,15 +322,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/public-key"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -334,12 +348,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotPublicKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotPublicKey.from_dict(raw_data)
+        return rtnval
 
     def get_org_secret(self, org: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> OrganizationDependabotSecret:
         """
@@ -353,16 +369,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -380,12 +396,14 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = OrganizationDependabotSecret.from_dict(raw_data)
-        return rtnobj
+            rtnval = OrganizationDependabotSecret.from_dict(raw_data)
+        return rtnval
 
     def get_repo_public_key(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> DependabotPublicKey:
         """
@@ -401,16 +419,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/secrets/public-key"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -428,12 +446,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotPublicKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotPublicKey.from_dict(raw_data)
+        return rtnval
 
     def get_repo_secret(self, owner: str, repo: str, secret_name: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> DependabotSecret:
         """
@@ -447,9 +467,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
         path_params = {
@@ -457,7 +477,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             'repo': repo,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -475,14 +495,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotSecret.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotSecret.from_dict(raw_data)
+        return rtnval
 
-    def list_alerts_for_enterprise(self, enterprise: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, epss_percentage: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = "created", direction: Optional[str] = "desc", before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = 30, last: Optional[int] = None, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlertWithRepository]:
+    def list_alerts_for_enterprise(self, enterprise: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, epss_percentage: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = None, direction: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = None, last: Optional[int] = None, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlertWithRepository]:
         """
             List Dependabot alerts for an enterprise
             
@@ -493,20 +515,24 @@ The authenticated user must be a member of the enterprise to use this endpoint.
 Alerts are only returned for organizations in the enterprise for which you are an organization owner or a security manager. For more information about security managers, see "[Managing security managers in your organization](https://docs.github.com/organizations/managing-peoples-access-to-your-organization-with-roles/managing-security-managers-in-your-organization)."
 
 OAuth app tokens and personal access tokens (classic) need the `repo` or `security_events` scope to use this endpoint.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param first: Not sent when None; the service then applies its default 30.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/enterprises/{enterprise}/dependabot/alerts"
         path_params = {
             'enterprise': enterprise,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if state is not None:
@@ -552,12 +578,17 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `securi
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, DependabotAlertWithRepository) for item in raw_data]
-        rtnval = PagedList[DependabotAlertWithRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[DependabotAlertWithRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, DependabotAlertWithRepository) for item in raw_data]
+            rtnval = PagedList[DependabotAlertWithRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_alerts_for_org(self, org: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, epss_percentage: Optional[str] = None, package_registry_url: Optional[str] = None, package_registry: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = "created", direction: Optional[str] = "desc", before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = 30, last: Optional[int] = None, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlertWithRepository]:
+    def list_alerts_for_org(self, org: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, epss_percentage: Optional[str] = None, package_registry_url: Optional[str] = None, package_registry: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = None, direction: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = None, last: Optional[int] = None, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlertWithRepository]:
         """
             List Dependabot alerts for an organization
             
@@ -566,20 +597,24 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `securi
 The authenticated user must be an owner or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param first: Not sent when None; the service then applies its default 30.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/alerts"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if state is not None:
@@ -629,31 +664,40 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, DependabotAlertWithRepository) for item in raw_data]
-        rtnval = PagedList[DependabotAlertWithRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[DependabotAlertWithRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, DependabotAlertWithRepository) for item in raw_data]
+            rtnval = PagedList[DependabotAlertWithRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_alerts_for_repo(self, owner: str, repo: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, manifest: Optional[str] = None, epss_percentage: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = "created", direction: Optional[str] = "desc", page: Optional[int] = 1, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = 30, last: Optional[int] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlert]:
+    def list_alerts_for_repo(self, owner: str, repo: str, *, state: Optional[str] = None, severity: Optional[str] = None, ecosystem: Optional[str] = None, package: Optional[str] = None, manifest: Optional[str] = None, epss_percentage: Optional[str] = None, has: Optional[Union[str, List[str]]] = None, scope: Optional[str] = None, sort: Optional[str] = None, direction: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, first: Optional[int] = None, last: Optional[int] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[DependabotAlert]:
         """
             List Dependabot alerts for a repository
             
             OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint. If this endpoint is only used with public repositories, the token can use the `public_repo` scope instead.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param first: Not sent when None; the service then applies its default 30.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/alerts"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if state is not None:
@@ -703,9 +747,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, DependabotAlert) for item in raw_data]
-        rtnval = PagedList[DependabotAlert](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[DependabotAlert]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, DependabotAlert) for item in raw_data]
+            rtnval = PagedList[DependabotAlert](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_org_secrets(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -721,15 +770,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -751,8 +800,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -771,16 +822,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/secrets"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -802,8 +853,10 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -822,16 +875,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}/repositories"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -853,8 +906,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -874,9 +929,9 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
         path_params = {
@@ -884,7 +939,7 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             'secret_name': secret_name,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -902,8 +957,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -921,15 +978,15 @@ Unauthorized users will not see the existence of this endpoint.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/organizations/{org}/dependabot/repository-access"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -951,12 +1008,14 @@ Unauthorized users will not see the existence of this endpoint.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotRepositoryAccessDetails.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotRepositoryAccessDetails.from_dict(raw_data)
+        return rtnval
 
     def set_repository_access_default_level(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -974,15 +1033,15 @@ This operation supports both server-to-server and user-to-server access.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/organizations/{org}/dependabot/repository-access/default-level"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1000,8 +1059,10 @@ This operation supports both server-to-server and user-to-server access.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1020,16 +1081,16 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/dependabot/secrets/{secret_name}/repositories"
         path_params = {
             'org': org,
             'secret_name': secret_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1047,8 +1108,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:org` scope
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1065,9 +1128,9 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/dependabot/alerts/{alert_number}"
         path_params = {
@@ -1075,7 +1138,7 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             'repo': repo,
             'alert_number': alert_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1093,12 +1156,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = DependabotAlert.from_dict(raw_data)
-        return rtnobj
+            rtnval = DependabotAlert.from_dict(raw_data)
+        return rtnval
 
     def update_repository_access_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1122,15 +1187,15 @@ Unauthorized users will not see the existence of this endpoint.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/organizations/{org}/dependabot/repository-access"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1148,8 +1213,10 @@ Unauthorized users will not see the existence of this endpoint.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval

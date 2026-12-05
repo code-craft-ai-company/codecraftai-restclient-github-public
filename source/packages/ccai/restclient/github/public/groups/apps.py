@@ -14,6 +14,7 @@ from ccai.restclient.github.public.schemas.apps import WebhookConfig
 from ccai.restclient.github.public.schemas.hookdelivery import HookDelivery
 from ccai.restclient.github.public.schemas.hookdeliveryitem import HookDeliveryItem
 from ccai.restclient.github.public.schemas.installation import Installation
+from ccai.restclient.github.public.schemas.installationtoken import InstallationToken
 from ccai.restclient.github.public.schemas.repos import Integration
 
 
@@ -34,16 +35,16 @@ This endpoint only works for PATs (classic) with the `repo` scope.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/installations/{installation_id}/repositories/{repository_id}"
         path_params = {
             'installation_id': installation_id,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -61,8 +62,10 @@ This endpoint only works for PATs (classic) with the `repo` scope.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -77,15 +80,15 @@ This endpoint only works for PATs (classic) with the `repo` scope.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/applications/{client_id}/token"
         path_params = {
             'client_id': client_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -103,14 +106,16 @@ This endpoint only works for PATs (classic) with the `repo` scope.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Authorization.from_dict(raw_data)
-        return rtnobj
+            rtnval = Authorization.from_dict(raw_data)
+        return rtnval
 
-    def create_from_manifest(self, code: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_from_manifest(self, code: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Create a GitHub App from a manifest
             
@@ -120,15 +125,15 @@ This endpoint only works for PATs (classic) with the `repo` scope.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app-manifests/{code}/conversions"
         path_params = {
             'code': code,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -146,13 +151,16 @@ This endpoint only works for PATs (classic) with the `repo` scope.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def create_installation_access_token(self, installation_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_installation_access_token(self, installation_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> InstallationToken:
         """
             Create an installation access token for an app
             
@@ -168,15 +176,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/installations/{installation_id}/access_tokens"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -194,10 +202,13 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = InstallationToken.from_dict(raw_data)
         return rtnval
 
     def delete_authorization(self, client_id: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -211,15 +222,15 @@ Deleting an application's grant will also delete all OAuth tokens associated wit
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/applications/{client_id}/grant"
         path_params = {
             'client_id': client_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -237,8 +248,10 @@ Deleting an application's grant will also delete all OAuth tokens associated wit
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -255,15 +268,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/installations/{installation_id}"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -281,8 +294,10 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -297,15 +312,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/applications/{client_id}/token"
         path_params = {
             'client_id': client_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -323,8 +338,10 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -341,9 +358,9 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app"
 
@@ -363,12 +380,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Integration.from_dict(raw_data)
-        return rtnobj
+            rtnval = Integration.from_dict(raw_data)
+        return rtnval
 
     def get_by_slug(self, app_slug: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Integration:
         """
@@ -381,15 +400,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/apps/{app_slug}"
         path_params = {
             'app_slug': app_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -407,12 +426,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Integration.from_dict(raw_data)
-        return rtnobj
+            rtnval = Integration.from_dict(raw_data)
+        return rtnval
 
     def get_installation(self, installation_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Installation:
         """
@@ -426,15 +447,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/installations/{installation_id}"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -452,12 +473,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Installation.from_dict(raw_data)
-        return rtnobj
+            rtnval = Installation.from_dict(raw_data)
+        return rtnval
 
     def get_org_installation(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Installation:
         """
@@ -471,15 +494,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/installation"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -497,12 +520,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Installation.from_dict(raw_data)
-        return rtnobj
+            rtnval = Installation.from_dict(raw_data)
+        return rtnval
 
     def get_repo_installation(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Installation:
         """
@@ -516,16 +541,16 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/installation"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -543,12 +568,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Installation.from_dict(raw_data)
-        return rtnobj
+            rtnval = Installation.from_dict(raw_data)
+        return rtnval
 
     def get_subscription_plan_for_account(self, account_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> MarketplacePurchase:
         """
@@ -562,15 +589,15 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/marketplace_listing/accounts/{account_id}"
         path_params = {
             'account_id': account_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -588,12 +615,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = MarketplacePurchase.from_dict(raw_data)
-        return rtnobj
+            rtnval = MarketplacePurchase.from_dict(raw_data)
+        return rtnval
 
     def get_subscription_plan_for_account_stubbed(self, account_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> MarketplacePurchase:
         """
@@ -607,15 +636,15 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/marketplace_listing/stubbed/accounts/{account_id}"
         path_params = {
             'account_id': account_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -633,12 +662,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = MarketplacePurchase.from_dict(raw_data)
-        return rtnobj
+            rtnval = MarketplacePurchase.from_dict(raw_data)
+        return rtnval
 
     def get_user_installation(self, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Installation:
         """
@@ -652,15 +683,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/installation"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -678,12 +709,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Installation.from_dict(raw_data)
-        return rtnobj
+            rtnval = Installation.from_dict(raw_data)
+        return rtnval
 
     def get_webhook_config_for_app(self, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> WebhookConfig:
         """
@@ -697,9 +730,9 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app/hook/config"
 
@@ -719,12 +752,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WebhookConfig.from_dict(raw_data)
-        return rtnobj
+            rtnval = WebhookConfig.from_dict(raw_data)
+        return rtnval
 
     def get_webhook_delivery(self, delivery_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> HookDelivery:
         """
@@ -738,15 +773,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/hook/deliveries/{delivery_id}"
         path_params = {
             'delivery_id': delivery_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -764,34 +799,38 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = HookDelivery.from_dict(raw_data)
-        return rtnobj
+            rtnval = HookDelivery.from_dict(raw_data)
+        return rtnval
 
-    def list_accounts_for_plan(self, plan_id: int, *, sort: Optional[str] = "created", direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MarketplacePurchase]:
+    def list_accounts_for_plan(self, plan_id: int, *, sort: Optional[str] = None, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MarketplacePurchase]:
         """
             List accounts for a plan
             
             Returns user and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change.
 
 GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/authenticating-with-github-apps/#authenticating-as-a-github-app) to access this endpoint. OAuth apps must use [basic authentication](https://docs.github.com/rest/authentication/authenticating-to-the-rest-api#using-basic-authentication) with their client ID and client secret to access this endpoint.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/marketplace_listing/plans/{plan_id}/accounts"
         path_params = {
             'plan_id': plan_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if sort is not None:
@@ -817,32 +856,39 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MarketplacePurchase) for item in raw_data]
-        rtnval = PagedList[MarketplacePurchase](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MarketplacePurchase]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MarketplacePurchase) for item in raw_data]
+            rtnval = PagedList[MarketplacePurchase](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_accounts_for_plan_stubbed(self, plan_id: int, *, sort: Optional[str] = "created", direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MarketplacePurchase]:
+    def list_accounts_for_plan_stubbed(self, plan_id: int, *, sort: Optional[str] = None, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MarketplacePurchase]:
         """
             List accounts for a plan (stubbed)
             
             Returns repository and organization accounts associated with the specified plan, including free plans. For per-seat pricing, you see the list of accounts that have purchased the plan, including the number of seats purchased. When someone submits a plan change that won't be processed until the end of their billing cycle, you will also see the upcoming pending change.
 
 GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/authenticating-with-github-apps/#authenticating-as-a-github-app) to access this endpoint. OAuth apps must use [basic authentication](https://docs.github.com/rest/authentication/authenticating-to-the-rest-api#using-basic-authentication) with their client ID and client secret to access this endpoint.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/marketplace_listing/stubbed/plans/{plan_id}/accounts"
         path_params = {
             'plan_id': plan_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if sort is not None:
@@ -868,9 +914,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MarketplacePurchase) for item in raw_data]
-        rtnval = PagedList[MarketplacePurchase](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MarketplacePurchase]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MarketplacePurchase) for item in raw_data]
+            rtnval = PagedList[MarketplacePurchase](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_installation_repos_for_authenticated_user(self, installation_id: int, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -887,15 +938,15 @@ The access the user has to each repository is included in the hash under the `pe
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/installations/{installation_id}/repositories"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -917,8 +968,10 @@ The access the user has to each repository is included in the hash under the `pe
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -934,9 +987,9 @@ The access the user has to each repository is included in the hash under the `pe
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app/installation-requests"
 
@@ -960,9 +1013,14 @@ The access the user has to each repository is included in the hash under the `pe
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, IntegrationInstallationRequest) for item in raw_data]
-        rtnval = PagedList[IntegrationInstallationRequest](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[IntegrationInstallationRequest]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, IntegrationInstallationRequest) for item in raw_data]
+            rtnval = PagedList[IntegrationInstallationRequest](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_installations(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, since: Optional[str] = None, outdated: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Installation]:
@@ -977,9 +1035,9 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app/installations"
 
@@ -1007,9 +1065,14 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Installation) for item in raw_data]
-        rtnval = PagedList[Installation](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Installation]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Installation) for item in raw_data]
+            rtnval = PagedList[Installation](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_installations_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -1026,9 +1089,9 @@ You can find the permissions for the installation under the `permissions` key.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/installations"
 
@@ -1052,8 +1115,10 @@ You can find the permissions for the installation under the `permissions` key.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -1071,9 +1136,9 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/marketplace_listing/plans"
 
@@ -1097,9 +1162,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MarketplaceListingPlan) for item in raw_data]
-        rtnval = PagedList[MarketplaceListingPlan](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MarketplaceListingPlan]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MarketplaceListingPlan) for item in raw_data]
+            rtnval = PagedList[MarketplaceListingPlan](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_plans_stubbed(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[MarketplaceListingPlan]:
@@ -1114,9 +1184,9 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/marketplace_listing/stubbed/plans"
 
@@ -1140,9 +1210,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MarketplaceListingPlan) for item in raw_data]
-        rtnval = PagedList[MarketplaceListingPlan](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MarketplaceListingPlan]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MarketplaceListingPlan) for item in raw_data]
+            rtnval = PagedList[MarketplaceListingPlan](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_repos_accessible_to_installation(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -1155,9 +1230,9 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/installation/repositories"
 
@@ -1181,8 +1256,10 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -1198,9 +1275,9 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/marketplace_purchases"
 
@@ -1224,9 +1301,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, UserMarketplacePurchase) for item in raw_data]
-        rtnval = PagedList[UserMarketplacePurchase](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[UserMarketplacePurchase]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, UserMarketplacePurchase) for item in raw_data]
+            rtnval = PagedList[UserMarketplacePurchase](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_subscriptions_for_authenticated_user_stubbed(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[UserMarketplacePurchase]:
@@ -1239,9 +1321,9 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/marketplace_purchases/stubbed"
 
@@ -1265,9 +1347,14 @@ GitHub Apps must use a [JWT](https://docs.github.com/apps/building-github-apps/a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, UserMarketplacePurchase) for item in raw_data]
-        rtnval = PagedList[UserMarketplacePurchase](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[UserMarketplacePurchase]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, UserMarketplacePurchase) for item in raw_data]
+            rtnval = PagedList[UserMarketplacePurchase](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_webhook_deliveries(self, *, per_page: Optional[int] = 30, cursor: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[HookDeliveryItem]:
@@ -1282,9 +1369,9 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app/hook/deliveries"
 
@@ -1308,12 +1395,17 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, HookDeliveryItem) for item in raw_data]
-        rtnval = PagedList[HookDeliveryItem](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[HookDeliveryItem]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, HookDeliveryItem) for item in raw_data]
+            rtnval = PagedList[HookDeliveryItem](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def redeliver_webhook_delivery(self, delivery_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def redeliver_webhook_delivery(self, delivery_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Redeliver a delivery for an app webhook
             
@@ -1325,15 +1417,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/hook/deliveries/{delivery_id}/attempts"
         path_params = {
             'delivery_id': delivery_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1351,10 +1443,13 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def remove_repo_from_installation_for_authenticated_user(self, installation_id: int, repository_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -1369,16 +1464,16 @@ This endpoint only works for PATs (classic) with the `repo` scope.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/installations/{installation_id}/repositories/{repository_id}"
         path_params = {
             'installation_id': installation_id,
             'repository_id': repository_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1396,8 +1491,10 @@ This endpoint only works for PATs (classic) with the `repo` scope.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1412,15 +1509,15 @@ This endpoint only works for PATs (classic) with the `repo` scope.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/applications/{client_id}/token"
         path_params = {
             'client_id': client_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1438,12 +1535,14 @@ This endpoint only works for PATs (classic) with the `repo` scope.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Authorization.from_dict(raw_data)
-        return rtnobj
+            rtnval = Authorization.from_dict(raw_data)
+        return rtnval
 
     def revoke_installation_access_token(self, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1457,9 +1556,9 @@ Once an installation token is revoked, the token is invalidated and cannot be us
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/installation/token"
 
@@ -1479,8 +1578,10 @@ Once an installation token is revoked, the token is invalidated and cannot be us
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1499,15 +1600,15 @@ Invalid tokens will return `404 NOT FOUND`.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/applications/{client_id}/token/scoped"
         path_params = {
             'client_id': client_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1525,12 +1626,14 @@ Invalid tokens will return `404 NOT FOUND`.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Authorization.from_dict(raw_data)
-        return rtnobj
+            rtnval = Authorization.from_dict(raw_data)
+        return rtnval
 
     def suspend_installation(self, installation_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1544,15 +1647,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/installations/{installation_id}/suspended"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1570,8 +1673,10 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1588,15 +1693,15 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/app/installations/{installation_id}/suspended"
         path_params = {
             'installation_id': installation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1614,8 +1719,10 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1632,9 +1739,9 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/app/hook/config"
 
@@ -1654,9 +1761,11 @@ You must use a [JWT](https://docs.github.com/apps/building-github-apps/authentic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = WebhookConfig.from_dict(raw_data)
-        return rtnobj
+            rtnval = WebhookConfig.from_dict(raw_data)
+        return rtnval

@@ -86,7 +86,7 @@ class OrgsGroupWireTests(unittest.TestCase):
             method="GET",
             template="/orgs/{org}/members",
             path_params={"org": "octo-org"},
-            params={"filter": "all", "role": "admin", "per_page": 30, "page": 1},
+            params={"role": "admin", "per_page": 30, "page": 1},
         )
         self.assertIsInstance(page, PagedList)
         self.assertIsInstance(page[0], SimpleUser)
