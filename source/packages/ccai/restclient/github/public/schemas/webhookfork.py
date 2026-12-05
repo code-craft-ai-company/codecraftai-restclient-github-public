@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, Dict
+
 from ccai.interfaces.schemafield import Field
 from ccai.interfaces.schemaobject import SchemaObject
 
@@ -11,7 +13,7 @@ class WebhookFork(SchemaObject):
         A user forks a repository.
     """
     enterprise = Field("EnterpriseWebhooks")
-    forkee = Field(str, required=True, description="The created [`repository`](https://docs.github.com/rest/repos/repos#get-a-repository) resource.")
+    forkee = Field(Dict[str, Any], required=True, description="The created [`repository`](https://docs.github.com/rest/repos/repos#get-a-repository) resource.")
     installation = Field("SimpleInstallation")
     organization = Field("OrganizationSimpleWebhooks")
     repository = Field("RepositoryWebhooks", required=True)

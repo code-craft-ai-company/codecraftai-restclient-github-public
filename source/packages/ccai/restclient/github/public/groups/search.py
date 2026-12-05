@@ -11,7 +11,7 @@ class SearchApiGroup(RestApiGroup):
         Look for stuff on GitHub.
     """
 
-    def code(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def code(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search code
             
@@ -35,14 +35,16 @@ Due to the complexity of searching code, there are a few restrictions on how sea
 language:go`](https://github.com/search?utf8=%E2%9C%93&q=amazing+language%3Ago&type=Code) is.
 
 This endpoint requires you to authenticate and limits you to 10 requests per minute.
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/code"
 
@@ -72,14 +74,16 @@ This endpoint requires you to authenticate and limits you to 10 requests per min
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def commits(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def commits(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search commits
             
@@ -91,14 +95,16 @@ metadata](https://docs.github.com/rest/search/search#text-match-metadata).
 For example, if you want to find commits related to CSS in the [octocat/Spoon-Knife](https://github.com/octocat/Spoon-Knife) repository. Your query would look something like this:
 
 `q=repo:octocat/Spoon-Knife+css`
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/commits"
 
@@ -128,28 +134,32 @@ For example, if you want to find commits related to CSS in the [octocat/Spoon-Kn
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def issues_and_pull_requests(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, advanced_search: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def issues_and_pull_requests(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, advanced_search: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search issues and pull requests
             
             > [!WARNING]
 > **Notice:** Search for issues and pull requests will be overridden by advanced search on September 4, 2025.
 > You can read more about this change on [the GitHub blog](https://github.blog/changelog/2025-03-06-github-issues-projects-api-support-for-issues-advanced-search-and-more/).
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/issues"
 
@@ -181,14 +191,16 @@ For example, if you want to find commits related to CSS in the [octocat/Spoon-Kn
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def labels(self, repository_id: int, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def labels(self, repository_id: int, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search labels
             
@@ -201,14 +213,16 @@ For example, if you want to find labels in the `linguist` repository that match 
 `q=bug+defect+enhancement&repository_id=64778136`
 
 The labels that best match the query appear first in the search results.
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/labels"
 
@@ -240,14 +254,16 @@ The labels that best match the query appear first in the search results.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def repos(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def repos(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search repositories
             
@@ -260,14 +276,16 @@ For example, if you want to search for popular Tetris repositories written in as
 `q=tetris+language:assembly&sort=stars&order=desc`
 
 This query searches for repositories with the word `tetris` in the name, the description, or the README. The results are limited to repositories where the primary language is assembly. The results are sorted by stars in descending order, so that the most popular repositories appear first in the search results.
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/repositories"
 
@@ -297,8 +315,10 @@ This query searches for repositories with the word `tetris` in the name, the des
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -322,9 +342,9 @@ This query searches for topics with the keyword `ruby` and limits the results to
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/topics"
 
@@ -350,14 +370,16 @@ This query searches for topics with the keyword `ruby` and limits the results to
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def users(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
+    def users(self, q: str, *, sort: Optional[str] = None, order: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Search users
             
@@ -372,14 +394,16 @@ For example, if you're looking for a list of popular users, you might try this q
 This query searches for users with the name `tom`. The results are restricted to users with more than 42 repositories and over 1,000 followers.
 
 This endpoint does not accept authentication and will only include publicly visible users. As an alternative, you can use the GraphQL API. The GraphQL API requires authentication and will return private users, including Enterprise Managed Users (EMUs), that you are authorized to view. For more information, see "[GraphQL Queries](https://docs.github.com/graphql/reference/queries#search)."
+            
+            :param order: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/search/users"
 
@@ -409,8 +433,10 @@ This endpoint does not accept authentication and will only include publicly visi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])

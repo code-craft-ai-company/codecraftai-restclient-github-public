@@ -23,9 +23,9 @@ class ReactionsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/comments/{comment_id}/reactions"
         path_params = {
@@ -33,7 +33,7 @@ class ReactionsApiGroup(RestApiGroup):
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -51,12 +51,14 @@ class ReactionsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
     def create_for_issue(self, owner: str, repo: str, issue_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
@@ -68,9 +70,9 @@ class ReactionsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/{issue_number}/reactions"
         path_params = {
@@ -78,7 +80,7 @@ class ReactionsApiGroup(RestApiGroup):
             'repo': repo,
             'issue_number': issue_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -96,12 +98,14 @@ class ReactionsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
     def create_for_issue_comment(self, owner: str, repo: str, comment_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
@@ -113,9 +117,9 @@ class ReactionsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
         path_params = {
@@ -123,7 +127,7 @@ class ReactionsApiGroup(RestApiGroup):
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -141,12 +145,14 @@ class ReactionsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
     def create_for_pull_request_review_comment(self, owner: str, repo: str, comment_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
@@ -158,9 +164,9 @@ class ReactionsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
         path_params = {
@@ -168,7 +174,7 @@ class ReactionsApiGroup(RestApiGroup):
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -186,12 +192,14 @@ class ReactionsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
     def create_for_release(self, owner: str, repo: str, release_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
@@ -203,9 +211,9 @@ class ReactionsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/releases/{release_id}/reactions"
         path_params = {
@@ -213,7 +221,7 @@ class ReactionsApiGroup(RestApiGroup):
             'repo': repo,
             'release_id': release_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -231,12 +239,14 @@ class ReactionsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
     def create_for_team_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, comment_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
@@ -255,9 +265,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
         path_params = {
@@ -266,7 +276,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -284,14 +294,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
-    def create_for_team_discussion_comment_legacy(self, team_id: int, discussion_number: int, comment_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_for_team_discussion_comment_legacy(self, team_id: int, discussion_number: int, comment_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
             Create reaction for a team discussion comment (Legacy)
             
@@ -308,9 +320,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments/{comment_number}/reactions"
         path_params = {
@@ -318,7 +330,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -336,10 +348,13 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = Reaction.from_dict(raw_data)
         return rtnval
 
     def create_for_team_discussion_in_org(self, org: str, team_slug: str, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
@@ -359,9 +374,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
         path_params = {
@@ -369,7 +384,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -387,14 +402,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Reaction.from_dict(raw_data)
-        return rtnobj
+            rtnval = Reaction.from_dict(raw_data)
+        return rtnval
 
-    def create_for_team_discussion_legacy(self, team_id: int, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_for_team_discussion_legacy(self, team_id: int, discussion_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Reaction:
         """
             Create reaction for a team discussion (Legacy)
             
@@ -411,16 +428,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/reactions"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -438,10 +455,13 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = Reaction.from_dict(raw_data)
         return rtnval
 
     def delete_for_commit_comment(self, owner: str, repo: str, comment_id: int, reaction_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -457,9 +477,9 @@ Delete a reaction to a [commit comment](https://docs.github.com/rest/commits/com
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}"
         path_params = {
@@ -468,7 +488,7 @@ Delete a reaction to a [commit comment](https://docs.github.com/rest/commits/com
             'comment_id': comment_id,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -486,8 +506,10 @@ Delete a reaction to a [commit comment](https://docs.github.com/rest/commits/com
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -505,9 +527,9 @@ Delete a reaction to an [issue](https://docs.github.com/rest/issues/issues#get-a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}"
         path_params = {
@@ -516,7 +538,7 @@ Delete a reaction to an [issue](https://docs.github.com/rest/issues/issues#get-a
             'issue_number': issue_number,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -534,8 +556,10 @@ Delete a reaction to an [issue](https://docs.github.com/rest/issues/issues#get-a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -553,9 +577,9 @@ Delete a reaction to an [issue comment](https://docs.github.com/rest/issues/comm
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}"
         path_params = {
@@ -564,7 +588,7 @@ Delete a reaction to an [issue comment](https://docs.github.com/rest/issues/comm
             'comment_id': comment_id,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -582,8 +606,10 @@ Delete a reaction to an [issue comment](https://docs.github.com/rest/issues/comm
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -601,9 +627,9 @@ Delete a reaction to a [pull request review comment](https://docs.github.com/res
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}"
         path_params = {
@@ -612,7 +638,7 @@ Delete a reaction to a [pull request review comment](https://docs.github.com/res
             'comment_id': comment_id,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -630,8 +656,10 @@ Delete a reaction to a [pull request review comment](https://docs.github.com/res
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -649,9 +677,9 @@ Delete a reaction to a [release](https://docs.github.com/rest/releases/releases#
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}"
         path_params = {
@@ -660,7 +688,7 @@ Delete a reaction to a [release](https://docs.github.com/rest/releases/releases#
             'release_id': release_id,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -678,8 +706,10 @@ Delete a reaction to a [release](https://docs.github.com/rest/releases/releases#
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -699,9 +729,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions/{reaction_id}"
         path_params = {
@@ -710,7 +740,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'discussion_number': discussion_number,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -728,8 +758,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -749,9 +781,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions/{reaction_id}"
         path_params = {
@@ -761,7 +793,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'comment_number': comment_number,
             'reaction_id': reaction_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -779,8 +811,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -795,9 +829,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/comments/{comment_id}/reactions"
         path_params = {
@@ -805,7 +839,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -829,9 +863,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_issue(self, owner: str, repo: str, issue_number: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -844,9 +883,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/{issue_number}/reactions"
         path_params = {
@@ -854,7 +893,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'repo': repo,
             'issue_number': issue_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -878,9 +917,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_issue_comment(self, owner: str, repo: str, comment_id: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -893,9 +937,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
         path_params = {
@@ -903,7 +947,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -927,9 +971,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_pull_request_review_comment(self, owner: str, repo: str, comment_id: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -942,9 +991,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
         path_params = {
@@ -952,7 +1001,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'repo': repo,
             'comment_id': comment_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -976,9 +1025,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_release(self, owner: str, repo: str, release_id: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -991,9 +1045,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/releases/{release_id}/reactions"
         path_params = {
@@ -1001,7 +1055,7 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             'repo': repo,
             'release_id': release_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -1025,9 +1079,14 @@ OAuth app tokens and personal access tokens (classic) need the `write:discussion
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_team_discussion_comment_in_org(self, org: str, team_slug: str, discussion_number: int, comment_number: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -1045,9 +1104,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
         path_params = {
@@ -1056,7 +1115,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -1080,9 +1139,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_team_discussion_comment_legacy(self, team_id: int, discussion_number: int, comment_number: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -1100,9 +1164,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/comments/{comment_number}/reactions"
         path_params = {
@@ -1110,7 +1174,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'discussion_number': discussion_number,
             'comment_number': comment_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -1134,9 +1198,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_team_discussion_in_org(self, org: str, team_slug: str, discussion_number: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -1154,9 +1223,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
         path_params = {
@@ -1164,7 +1233,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             'team_slug': team_slug,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -1188,9 +1257,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_for_team_discussion_legacy(self, team_id: int, discussion_number: int, *, content: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Reaction]:
@@ -1208,16 +1282,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/teams/{team_id}/discussions/{discussion_number}/reactions"
         path_params = {
             'team_id': team_id,
             'discussion_number': discussion_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if content is not None:
@@ -1241,7 +1315,12 @@ OAuth app tokens and personal access tokens (classic) need the `read:discussion`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Reaction) for item in raw_data]
-        rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Reaction]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Reaction) for item in raw_data]
+            rtnval = PagedList[Reaction](items, dict(resp.headers), raw_data)
         return rtnval

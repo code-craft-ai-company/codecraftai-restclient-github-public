@@ -14,6 +14,6 @@ class WebhookProjectCardMoved(SchemaObject):
     enterprise = Field("EnterpriseWebhooks")
     installation = Field("SimpleInstallation")
     organization = Field("OrganizationSimpleWebhooks")
-    project_card = Field(str, required=True)
+    project_card = Field(Dict[str, Any], required=True)
     repository = Field("RepositoryWebhooks")
     sender = Field("SimpleUser", required=True)

@@ -32,16 +32,16 @@ class ActivityApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/starred/{owner}/{repo}"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -59,8 +59,10 @@ class ActivityApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -75,16 +77,16 @@ class ActivityApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/subscription"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -102,8 +104,10 @@ class ActivityApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -118,15 +122,15 @@ class ActivityApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}/subscription"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -144,8 +148,10 @@ class ActivityApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -173,9 +179,9 @@ By default, timeline resources are returned in JSON. You can specify the `applic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/feeds"
 
@@ -195,12 +201,14 @@ By default, timeline resources are returned in JSON. You can specify the `applic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Feed.from_dict(raw_data)
-        return rtnobj
+            rtnval = Feed.from_dict(raw_data)
+        return rtnval
 
     def get_repo_subscription(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositorySubscription:
         """
@@ -212,16 +220,16 @@ By default, timeline resources are returned in JSON. You can specify the `applic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/subscription"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -239,12 +247,14 @@ By default, timeline resources are returned in JSON. You can specify the `applic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RepositorySubscription.from_dict(raw_data)
-        return rtnobj
+            rtnval = RepositorySubscription.from_dict(raw_data)
+        return rtnval
 
     def get_thread(self, thread_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Thread:
         """
@@ -256,15 +266,15 @@ By default, timeline resources are returned in JSON. You can specify the `applic
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -282,12 +292,14 @@ By default, timeline resources are returned in JSON. You can specify the `applic
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Thread.from_dict(raw_data)
-        return rtnobj
+            rtnval = Thread.from_dict(raw_data)
+        return rtnval
 
     def get_thread_subscription_for_authenticated_user(self, thread_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ThreadSubscription:
         """
@@ -301,15 +313,15 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}/subscription"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -327,12 +339,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ThreadSubscription.from_dict(raw_data)
-        return rtnobj
+            rtnval = ThreadSubscription.from_dict(raw_data)
+        return rtnval
 
     def list_events_for_authenticated_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
         """
@@ -347,15 +361,15 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/events"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -377,32 +391,40 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_notifications_for_authenticated_user(self, *, all: Optional[bool] = False, participating: Optional[bool] = False, since: Optional[str] = None, before: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 50, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Thread]:
+    def list_notifications_for_authenticated_user(self, *, all: Optional[bool] = None, participating: Optional[bool] = None, since: Optional[str] = None, before: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 50, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Thread]:
         """
             List notifications for the authenticated user
             
             List all notifications for the current user, sorted by most recently updated.
+            
+            :param all: Not sent when None; the service then applies its default false.
+            :param participating: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/notifications"
 
         query_params = {}
         if all is not None:
-            query_params['all'] = all
+            query_params['all'] = str(all).lower() if isinstance(all, bool) else all
         if participating is not None:
-            query_params['participating'] = participating
+            query_params['participating'] = str(participating).lower() if isinstance(participating, bool) else participating
         if since is not None:
             query_params['since'] = since
         if before is not None:
@@ -426,9 +448,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Thread) for item in raw_data]
-        rtnval = PagedList[Thread](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Thread]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Thread) for item in raw_data]
+            rtnval = PagedList[Thread](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_org_events_for_authenticated_user(self, username: str, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -444,16 +471,16 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/events/orgs/{org}"
         path_params = {
             'username': username,
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -475,9 +502,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_events(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -491,9 +523,9 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/events"
 
@@ -517,9 +549,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_events_for_repo_network(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -533,16 +570,16 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/networks/{owner}/{repo}/events"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -564,9 +601,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_events_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -580,15 +622,15 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/events/public"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -610,9 +652,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_org_events(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -626,15 +673,15 @@ Note that subscriptions are only generated if a user is participating in a conve
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/events"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -656,9 +703,14 @@ Note that subscriptions are only generated if a user is participating in a conve
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_received_events_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -675,15 +727,15 @@ given user, you will see private events. Otherwise, you'll only see public event
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/received_events"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -705,9 +757,14 @@ given user, you will see private events. Otherwise, you'll only see public event
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_received_public_events_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -721,15 +778,15 @@ given user, you will see private events. Otherwise, you'll only see public event
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/received_events/public"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -751,9 +808,14 @@ given user, you will see private events. Otherwise, you'll only see public event
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_repo_events(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Event]:
@@ -767,16 +829,16 @@ given user, you will see private events. Otherwise, you'll only see public event
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/events"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -798,37 +860,45 @@ given user, you will see private events. Otherwise, you'll only see public event
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Event) for item in raw_data]
-        rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Event]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Event) for item in raw_data]
+            rtnval = PagedList[Event](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repo_notifications_for_authenticated_user(self, owner: str, repo: str, *, all: Optional[bool] = False, participating: Optional[bool] = False, since: Optional[str] = None, before: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Thread]:
+    def list_repo_notifications_for_authenticated_user(self, owner: str, repo: str, *, all: Optional[bool] = None, participating: Optional[bool] = None, since: Optional[str] = None, before: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Thread]:
         """
             List repository notifications for the authenticated user
             
             Lists all notifications for the current user in the specified repository.
+            
+            :param all: Not sent when None; the service then applies its default false.
+            :param participating: Not sent when None; the service then applies its default false.
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/notifications"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if all is not None:
-            query_params['all'] = all
+            query_params['all'] = str(all).lower() if isinstance(all, bool) else all
         if participating is not None:
-            query_params['participating'] = participating
+            query_params['participating'] = str(participating).lower() if isinstance(participating, bool) else participating
         if since is not None:
             query_params['since'] = since
         if before is not None:
@@ -852,12 +922,17 @@ given user, you will see private events. Otherwise, you'll only see public event
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Thread) for item in raw_data]
-        rtnval = PagedList[Thread](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Thread]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Thread) for item in raw_data]
+            rtnval = PagedList[Thread](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repos_starred_by_authenticated_user(self, *, sort: Optional[str] = "created", direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Repository]:
+    def list_repos_starred_by_authenticated_user(self, *, sort: Optional[str] = None, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Repository]:
         """
             List repositories starred by the authenticated user
             
@@ -866,14 +941,17 @@ given user, you will see private events. Otherwise, you'll only see public event
 This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."
 
 - **`application/vnd.github.star+json`**: Includes a timestamp of when the star was created.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/starred"
 
@@ -901,12 +979,17 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Repository) for item in raw_data]
-        rtnval = PagedList[Repository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Repository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Repository) for item in raw_data]
+            rtnval = PagedList[Repository](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repos_starred_by_user(self, username: str, *, sort: Optional[str] = "created", direction: Optional[str] = "desc", per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[List[StarredRepository], List[Repository]]:
+    def list_repos_starred_by_user(self, username: str, *, sort: Optional[str] = None, direction: Optional[str] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[List[StarredRepository], List[Repository]]:
         """
             List repositories starred by a user
             
@@ -915,20 +998,23 @@ This endpoint supports the following custom media types. For more information, s
 This endpoint supports the following custom media types. For more information, see "[Media types](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#media-types)."
 
 - **`application/vnd.github.star+json`**: Includes a timestamp of when the star was created.
+            
+            :param sort: Not sent when None; the service then applies its default "created".
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/starred"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if sort is not None:
@@ -954,8 +1040,10 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Union[List[StarredRepository], List[Repository]])
@@ -971,15 +1059,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/subscriptions"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1001,9 +1089,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MinimalRepository) for item in raw_data]
-        rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MinimalRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MinimalRepository) for item in raw_data]
+            rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_stargazers_for_repo(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Union[List[SimpleUser], List[Stargazer]]:
@@ -1020,16 +1113,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/stargazers"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1051,8 +1144,10 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Union[List[SimpleUser], List[Stargazer]])
@@ -1068,9 +1163,9 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/subscriptions"
 
@@ -1094,9 +1189,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, MinimalRepository) for item in raw_data]
-        rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[MinimalRepository]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, MinimalRepository) for item in raw_data]
+            rtnval = PagedList[MinimalRepository](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_watchers_for_repo(self, owner: str, repo: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
@@ -1109,16 +1209,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/subscribers"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1140,12 +1240,17 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def mark_notifications_as_read(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def mark_notifications_as_read(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Mark notifications as read
             
@@ -1155,9 +1260,9 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/notifications"
 
@@ -1177,13 +1282,16 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def mark_repo_notifications_as_read(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def mark_repo_notifications_as_read(self, owner: str, repo: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Mark repository notifications as read
             
@@ -1193,16 +1301,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/notifications"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1220,10 +1328,13 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def mark_thread_as_done(self, thread_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -1236,15 +1347,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1262,8 +1373,10 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1278,15 +1391,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1304,8 +1417,10 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1320,16 +1435,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/subscription"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1347,12 +1462,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RepositorySubscription.from_dict(raw_data)
-        return rtnobj
+            rtnval = RepositorySubscription.from_dict(raw_data)
+        return rtnval
 
     def set_thread_subscription(self, thread_id: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ThreadSubscription:
         """
@@ -1368,15 +1485,15 @@ Unsubscribing from a conversation in a repository that you are not watching is f
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/notifications/threads/{thread_id}/subscription"
         path_params = {
             'thread_id': thread_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1394,12 +1511,14 @@ Unsubscribing from a conversation in a repository that you are not watching is f
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ThreadSubscription.from_dict(raw_data)
-        return rtnobj
+            rtnval = ThreadSubscription.from_dict(raw_data)
+        return rtnval
 
     def star_repo_for_authenticated_user(self, owner: str, repo: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1411,16 +1530,16 @@ Unsubscribing from a conversation in a repository that you are not watching is f
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/starred/{owner}/{repo}"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1438,8 +1557,10 @@ Unsubscribing from a conversation in a repository that you are not watching is f
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1454,16 +1575,16 @@ Unsubscribing from a conversation in a repository that you are not watching is f
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/starred/{owner}/{repo}"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1481,8 +1602,10 @@ Unsubscribing from a conversation in a repository that you are not watching is f
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval

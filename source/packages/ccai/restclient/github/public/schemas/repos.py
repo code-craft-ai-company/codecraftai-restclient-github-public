@@ -724,7 +724,7 @@ class Environment(SchemaObject):
     html_url = Field(str, required=True)
     created_at = Field(str, required=True, description="The time that the environment was created, in ISO 8601 format.")
     updated_at = Field(str, required=True, description="The time that the environment was last updated, in ISO 8601 format.")
-    protection_rules = Field(List[Union[Dict[str, Any], Dict[str, Any], Dict[str, Any]]], description="Built-in deployment protection rules for the environment.")
+    protection_rules = Field(List[Dict[str, Any]], description="Built-in deployment protection rules for the environment.")
     deployment_branch_policy = Field("DeploymentBranchPolicySettings")
 
 
@@ -921,7 +921,7 @@ class RepositoryRuleset(SchemaObject):
     current_user_can_bypass = Field(str, description="The bypass type of the user making the API request for this ruleset. This field is only returned when querying the repository-level endpoint.")
     node_id = Field(str)
     links = Field(Dict[str, Any])
-    conditions = Field(Optional[Union["RepositoryRulesetConditions", Union[Dict[str, Any], Dict[str, Any], Dict[str, Any]]]])
+    conditions = Field(Optional[Union["RepositoryRulesetConditions", Dict[str, Any]]])
     rules = Field(List[Union["RepositoryRuleCreation", "RepositoryRuleUpdate", "RepositoryRuleDeletion", "RepositoryRuleRequiredLinearHistory", "RepositoryRuleMergeQueue", "RepositoryRuleRequiredDeployments", "RepositoryRuleRequiredSignatures", "RepositoryRulePullRequest", "RepositoryRuleRequiredStatusChecks", "RepositoryRuleNonFastForward", "RepositoryRuleCommitMessagePattern", "RepositoryRuleCommitAuthorEmailPattern", "RepositoryRuleCommitterEmailPattern", "RepositoryRuleBranchNamePattern", "RepositoryRuleTagNamePattern", "RepositoryRuleFilePathRestriction", "RepositoryRuleMaxFilePathLength", "RepositoryRuleFileExtensionRestriction", "RepositoryRuleMaxFileSize", "RepositoryRuleWorkflows", "RepositoryRuleCodeScanning"]])
     created_at = Field(str)
     updated_at = Field(str)

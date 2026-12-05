@@ -15,7 +15,7 @@ class CopilotApiGroup(RestApiGroup):
         Endpoints to manage Copilot using the REST API.
     """
 
-    def add_copilot_seats_for_teams(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_copilot_seats_for_teams(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Add teams to the Copilot subscription for an organization
             
@@ -37,15 +37,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing/selected_teams"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -63,13 +63,16 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
-    def add_copilot_seats_for_users(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_copilot_seats_for_users(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Add users to the Copilot subscription for an organization
             
@@ -91,15 +94,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing/selected_users"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -117,10 +120,13 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def cancel_copilot_seat_assignment_for_teams(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -144,15 +150,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing/selected_teams"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -170,8 +176,10 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -198,15 +206,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing/selected_users"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -224,8 +232,10 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -253,15 +263,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/metrics"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if since is not None:
@@ -287,9 +297,14 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CopilotUsageMetricsDay) for item in raw_data]
-        rtnval = PagedList[CopilotUsageMetricsDay](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CopilotUsageMetricsDay]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CopilotUsageMetricsDay) for item in raw_data]
+            rtnval = PagedList[CopilotUsageMetricsDay](items, dict(resp.headers), raw_data)
         return rtnval
 
     def copilot_metrics_for_team(self, org: str, team_slug: str, *, since: Optional[str] = None, until: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 28, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CopilotUsageMetricsDay]:
@@ -314,16 +329,16 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/team/{team_slug}/copilot/metrics"
         path_params = {
             'org': org,
             'team_slug': team_slug,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if since is not None:
@@ -349,9 +364,14 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CopilotUsageMetricsDay) for item in raw_data]
-        rtnval = PagedList[CopilotUsageMetricsDay](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CopilotUsageMetricsDay]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CopilotUsageMetricsDay) for item in raw_data]
+            rtnval = PagedList[CopilotUsageMetricsDay](items, dict(resp.headers), raw_data)
         return rtnval
 
     def get_copilot_organization_details(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CopilotOrganizationDetails:
@@ -373,15 +393,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -399,12 +419,14 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CopilotOrganizationDetails.from_dict(raw_data)
-        return rtnobj
+            rtnval = CopilotOrganizationDetails.from_dict(raw_data)
+        return rtnval
 
     def get_copilot_seat_details_for_user(self, org: str, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CopilotSeatDetails:
         """
@@ -426,16 +448,16 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/members/{username}/copilot"
         path_params = {
             'org': org,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -453,12 +475,14 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CopilotSeatDetails.from_dict(raw_data)
-        return rtnobj
+            rtnval = CopilotSeatDetails.from_dict(raw_data)
+        return rtnval
 
     def list_copilot_seats(self, org: str, *, page: Optional[int] = 1, per_page: Optional[int] = 50, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -479,15 +503,15 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/copilot/billing/seats"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -509,8 +533,10 @@ OAuth app tokens and personal access tokens (classic) need either the `manage_bi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])

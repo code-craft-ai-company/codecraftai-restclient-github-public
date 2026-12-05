@@ -10,13 +10,21 @@ import unittest
 from base64 import b64encode
 
 from ccai.credentials.basiccredential import BasicCredential
+from ccai.credentials.githubappcredential import GithubAppCredential
 
 from ccai.errors.exceptions import (
+    ConfigurationError,
     HttpForbiddenError,
     HttpNotFoundError,
+    HttpTooManyRequestsError,
     HttpUnprocessableContentError,
 )
 
+from ccai.restclient.github.public.githuberrors import (
+    GithubRateLimitError,
+    GithubRateLimitForbiddenError,
+    GithubRateLimitTooManyRequestsError,
+)
 from ccai.restclient.github.public.githubpublicrestclient import GithubPublicRestClient
 from ccai.restclient.github.public.groups.repos import ReposApiGroup
 
@@ -67,6 +75,34 @@ class GithubPublicRestClientAuthTests(unittest.TestCase):
             client.authenticate()
 
         self.assertIn("_NoAuthCredential", str(context.exception))
+        return
+
+    def test_myt785_github_app_credential_raises_configuration_error(self) -> None:
+        # GitHub App authentication is not implemented: the credential is refused
+        # with an error naming what the client can authenticate with.
+        credential = GithubAppCredential(identifier="github-app-test", categories=["github-app"], keys=["not-a-real-key"])
+        client = GithubPublicRestClient(host=TEST_HOST, credential=credential)
+
+        with self.assertRaises(ConfigurationError) as context:
+            client.authenticate()
+
+        message = str(context.exception)
+        self.assertIn("GithubAppCredential", message)
+        self.assertIn("BasicCredential", message)
+        self.assertIn("GithubTokenCredential", message)
+        self.assertIsNone(client._session)
+        return
+
+    def test_myt785_github_app_credential_error_propagates_from_a_generated_call(self) -> None:
+        # The first call authenticates; the ConfigurationError must reach the
+        # caller before any request is made.
+        credential = GithubAppCredential(identifier="github-app-test", categories=["github-app"], keys=["not-a-real-key"])
+        client = GithubPublicRestClient(host=TEST_HOST, credential=credential)
+
+        with self.assertRaises(ConfigurationError):
+            client.repos.get("octocat", "Hello-World")
+
+        self.assertIsNone(client._session)
         return
 
     def test_default_accept_header_targets_github_v3(self) -> None:
@@ -145,6 +181,79 @@ class GithubPublicRestClientErrorMappingTests(unittest.TestCase):
         message = str(context.exception)
         self.assertIn("code=403", message)
         self.assertIn("API rate limit exceeded", message)
+        return
+
+    def test_myt784_rate_limited_403_exposes_retry_after_and_rate_limit_values(self) -> None:
+        body = {"message": "API rate limit exceeded for user ID 1."}
+        headers = {
+            "Retry-After": "60",
+            "X-RateLimit-Limit": "5000",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1700000000",
+            "X-RateLimit-Used": "5000",
+            "X-RateLimit-Resource": "core",
+        }
+        client, session = make_public_client([(403, body, headers)])
+
+        with self.assertRaises(HttpForbiddenError) as context:
+            client.repos.get("octocat", "Hello-World")
+
+        error = context.exception
+        self.assertIsInstance(error, GithubRateLimitError)
+        self.assertIsInstance(error, GithubRateLimitForbiddenError)
+        self.assertEqual(error.retry_after, 60)
+        self.assertEqual(error.rate_limit_limit, 5000)
+        self.assertEqual(error.rate_limit_remaining, 0)
+        self.assertEqual(error.rate_limit_reset, 1700000000)
+        self.assertEqual(error.rate_limit_used, 5000)
+        self.assertEqual(error.rate_limit_resource, "core")
+        self.assertEqual(error.rate_limit_headers["retry-after"], "60")
+        self.assertEqual(error.rate_limit_headers["x-ratelimit-reset"], "1700000000")
+        self.assertIn("code=403", str(error))
+        self.assertIn("API rate limit exceeded", str(error))
+
+        # No automatic back-off: the call was sent exactly once.
+        self.assertEqual(len(session.calls), 1)
+        return
+
+    def test_myt784_secondary_rate_limit_429_exposes_retry_after(self) -> None:
+        body = {"message": "You have exceeded a secondary rate limit. Please wait a few minutes before you try again."}
+        client, session = make_public_client([(429, body, {"Retry-After": "30"})])
+
+        with self.assertRaises(HttpTooManyRequestsError) as context:
+            client.repos.get("octocat", "Hello-World")
+
+        error = context.exception
+        self.assertIsInstance(error, GithubRateLimitError)
+        self.assertIsInstance(error, GithubRateLimitTooManyRequestsError)
+        self.assertEqual(error.retry_after, 30)
+        self.assertIsNone(error.rate_limit_remaining)
+        self.assertIsNone(error.rate_limit_reset)
+        self.assertEqual(error.rate_limit_headers, {"retry-after": "30"})
+        self.assertEqual(len(session.calls), 1)
+        return
+
+    def test_myt784_rate_limit_403_without_headers_is_recognised_by_its_message(self) -> None:
+        body = {"message": "You have exceeded a secondary rate limit."}
+        client, session = make_public_client([(403, body, {})])
+
+        with self.assertRaises(GithubRateLimitForbiddenError) as context:
+            client.repos.get("octocat", "Hello-World")
+
+        error = context.exception
+        self.assertIsNone(error.retry_after)
+        self.assertEqual(error.rate_limit_headers, {})
+        return
+
+    def test_myt784_permission_403_is_not_a_rate_limit_error(self) -> None:
+        body = {"message": "Resource not accessible by integration"}
+        headers = {"X-RateLimit-Limit": "5000", "X-RateLimit-Remaining": "4999", "X-RateLimit-Reset": "1700000000"}
+        client, session = make_public_client([(403, body, headers)])
+
+        with self.assertRaises(HttpForbiddenError) as context:
+            client.repos.get("octocat", "Hello-World")
+
+        self.assertNotIsInstance(context.exception, GithubRateLimitError)
         return
 
 

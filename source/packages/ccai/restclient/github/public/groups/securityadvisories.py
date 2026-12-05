@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Union
 from ccai.restclient.base.aspectsrest import AspectsRest
 from ccai.restclient.base.pagedlist import PagedList
 from ccai.restclient.base.restapigroup import RestApiGroup
+from ccai.restclient.github.public.schemas.repos import FullRepository
 from ccai.restclient.github.public.schemas.securityadvisories import GlobalAdvisory
 from ccai.restclient.github.public.schemas.securityadvisories import PrivateVulnerabilityReportCreate
 from ccai.restclient.github.public.schemas.securityadvisories import RepositoryAdvisory
@@ -17,7 +18,7 @@ class SecurityAdvisoriesApiGroup(RestApiGroup):
         Manage security advisories.
     """
 
-    def create_fork(self, owner: str, repo: str, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_fork(self, owner: str, repo: str, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> FullRepository:
         """
             Create a temporary private fork
             
@@ -30,9 +31,9 @@ class SecurityAdvisoriesApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks"
         path_params = {
@@ -40,7 +41,7 @@ class SecurityAdvisoriesApiGroup(RestApiGroup):
             'repo': repo,
             'ghsa_id': ghsa_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -58,13 +59,16 @@ class SecurityAdvisoriesApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = FullRepository.from_dict(raw_data)
         return rtnval
 
-    def create_private_vulnerability_report(self, owner: str, repo: str, body: PrivateVulnerabilityReportCreate, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_private_vulnerability_report(self, owner: str, repo: str, body: Union[PrivateVulnerabilityReportCreate, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositoryAdvisory:
         """
             Privately report a security vulnerability
             
@@ -75,16 +79,16 @@ See "[Privately reporting a security vulnerability](https://docs.github.com/code
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories/reports"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -102,13 +106,16 @@ See "[Privately reporting a security vulnerability](https://docs.github.com/code
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = RepositoryAdvisory.from_dict(raw_data)
         return rtnval
 
-    def create_repository_advisory(self, owner: str, repo: str, body: RepositoryAdvisoryCreate, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_repository_advisory(self, owner: str, repo: str, body: Union[RepositoryAdvisoryCreate, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositoryAdvisory:
         """
             Create a repository security advisory
             
@@ -122,16 +129,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -149,13 +156,16 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = RepositoryAdvisory.from_dict(raw_data)
         return rtnval
 
-    def create_repository_advisory_cve_request(self, owner: str, repo: str, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_repository_advisory_cve_request(self, owner: str, repo: str, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
             Request a CVE for a repository security advisory
             
@@ -171,9 +181,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve"
         path_params = {
@@ -181,7 +191,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             'repo': repo,
             'ghsa_id': ghsa_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -199,10 +209,13 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def get_global_advisory(self, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GlobalAdvisory:
@@ -215,15 +228,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/advisories/{ghsa_id}"
         path_params = {
             'ghsa_id': ghsa_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -241,12 +254,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GlobalAdvisory.from_dict(raw_data)
-        return rtnobj
+            rtnval = GlobalAdvisory.from_dict(raw_data)
+        return rtnval
 
     def get_repository_advisory(self, owner: str, repo: str, ghsa_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositoryAdvisory:
         """
@@ -265,9 +280,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories/{ghsa_id}"
         path_params = {
@@ -275,7 +290,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             'repo': repo,
             'ghsa_id': ghsa_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -293,28 +308,34 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RepositoryAdvisory.from_dict(raw_data)
-        return rtnobj
+            rtnval = RepositoryAdvisory.from_dict(raw_data)
+        return rtnval
 
-    def list_global_advisories(self, *, ghsa_id: Optional[str] = None, type: Optional[str] = "reviewed", cve_id: Optional[str] = None, ecosystem: Optional[str] = None, severity: Optional[str] = None, cwes: Optional[Union[str, List[str]]] = None, is_withdrawn: Optional[bool] = None, affects: Optional[Union[str, List[str]]] = None, published: Optional[str] = None, updated: Optional[str] = None, modified: Optional[str] = None, epss_percentage: Optional[str] = None, epss_percentile: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, direction: Optional[str] = "desc", per_page: Optional[int] = 30, sort: Optional[str] = "published", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GlobalAdvisory]:
+    def list_global_advisories(self, *, ghsa_id: Optional[str] = None, type: Optional[str] = None, cve_id: Optional[str] = None, ecosystem: Optional[str] = None, severity: Optional[str] = None, cwes: Optional[Union[str, List[str]]] = None, is_withdrawn: Optional[bool] = None, affects: Optional[Union[str, List[str]]] = None, published: Optional[str] = None, updated: Optional[str] = None, modified: Optional[str] = None, epss_percentage: Optional[str] = None, epss_percentile: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, direction: Optional[str] = None, per_page: Optional[int] = 30, sort: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GlobalAdvisory]:
         """
             List global security advisories
             
             Lists all global security advisories that match the specified parameters. If no other parameters are defined, the request will return only GitHub-reviewed advisories that are not malware.
 
 By default, all responses will exclude advisories for malware, because malware are not standard vulnerabilities. To list advisories for malware, you must include the `type` parameter in your request, with the value `malware`. For more information about the different types of security advisories, see "[About the GitHub Advisory database](https://docs.github.com/code-security/security-advisories/global-security-advisories/about-the-github-advisory-database#about-types-of-security-advisories)."
+            
+            :param type: Not sent when None; the service then applies its default "reviewed".
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "published".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/advisories"
 
@@ -332,7 +353,7 @@ By default, all responses will exclude advisories for malware, because malware a
         if cwes is not None:
             query_params['cwes'] = cwes
         if is_withdrawn is not None:
-            query_params['is_withdrawn'] = is_withdrawn
+            query_params['is_withdrawn'] = str(is_withdrawn).lower() if isinstance(is_withdrawn, bool) else is_withdrawn
         if affects is not None:
             query_params['affects'] = affects
         if published is not None:
@@ -370,12 +391,17 @@ By default, all responses will exclude advisories for malware, because malware a
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GlobalAdvisory) for item in raw_data]
-        rtnval = PagedList[GlobalAdvisory](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GlobalAdvisory]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GlobalAdvisory) for item in raw_data]
+            rtnval = PagedList[GlobalAdvisory](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_org_repository_advisories(self, org: str, *, direction: Optional[str] = "desc", sort: Optional[str] = "created", before: Optional[str] = None, after: Optional[str] = None, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[RepositoryAdvisory]:
+    def list_org_repository_advisories(self, org: str, *, direction: Optional[str] = None, sort: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[RepositoryAdvisory]:
         """
             List repository security advisories for an organization
             
@@ -384,20 +410,23 @@ By default, all responses will exclude advisories for malware, because malware a
 The authenticated user must be an owner or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `repo` or `repository_advisories:write` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/security-advisories"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -427,12 +456,17 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, RepositoryAdvisory) for item in raw_data]
-        rtnval = PagedList[RepositoryAdvisory](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[RepositoryAdvisory]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, RepositoryAdvisory) for item in raw_data]
+            rtnval = PagedList[RepositoryAdvisory](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_repository_advisories(self, owner: str, repo: str, *, direction: Optional[str] = "desc", sort: Optional[str] = "created", before: Optional[str] = None, after: Optional[str] = None, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[RepositoryAdvisory]:
+    def list_repository_advisories(self, owner: str, repo: str, *, direction: Optional[str] = None, sort: Optional[str] = None, before: Optional[str] = None, after: Optional[str] = None, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[RepositoryAdvisory]:
         """
             List repository security advisories
             
@@ -441,21 +475,24 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
 The authenticated user can access unpublished security advisories from a repository if they are a security manager or administrator of that repository, or if they are a collaborator on any security advisory.
 
 OAuth app tokens and personal access tokens (classic) need the `repo` or `repository_advisories:read` scope to to get a published security advisory in a private repository, or any unpublished security advisory that the authenticated user has access to.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if direction is not None:
@@ -485,12 +522,17 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, RepositoryAdvisory) for item in raw_data]
-        rtnval = PagedList[RepositoryAdvisory](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[RepositoryAdvisory]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, RepositoryAdvisory) for item in raw_data]
+            rtnval = PagedList[RepositoryAdvisory](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def update_repository_advisory(self, owner: str, repo: str, ghsa_id: str, body: RepositoryAdvisoryUpdate, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositoryAdvisory:
+    def update_repository_advisory(self, owner: str, repo: str, ghsa_id: str, body: Union[RepositoryAdvisoryUpdate, Dict[str, Any]], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> RepositoryAdvisory:
         """
             Update a repository security advisory
             
@@ -505,9 +547,9 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/security-advisories/{ghsa_id}"
         path_params = {
@@ -515,7 +557,7 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             'repo': repo,
             'ghsa_id': ghsa_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -533,9 +575,11 @@ OAuth app tokens and personal access tokens (classic) need the `repo` or `reposi
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RepositoryAdvisory.from_dict(raw_data)
-        return rtnobj
+            rtnval = RepositoryAdvisory.from_dict(raw_data)
+        return rtnval

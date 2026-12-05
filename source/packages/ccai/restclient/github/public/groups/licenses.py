@@ -25,15 +25,15 @@ class LicensesApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/licenses/{license}"
         path_params = {
             'license': license,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -51,12 +51,14 @@ class LicensesApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = License.from_dict(raw_data)
-        return rtnobj
+            rtnval = License.from_dict(raw_data)
+        return rtnval
 
     def get_for_repo(self, owner: str, repo: str, *, ref: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> LicenseContent:
         """
@@ -73,16 +75,16 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/repos/{owner}/{repo}/license"
         path_params = {
             'owner': owner,
             'repo': repo,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if ref is not None:
@@ -102,12 +104,14 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = LicenseContent.from_dict(raw_data)
-        return rtnobj
+            rtnval = LicenseContent.from_dict(raw_data)
+        return rtnval
 
     def list_commonly_used(self, *, featured: Optional[bool] = None, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[LicenseSimple]:
         """
@@ -119,15 +123,15 @@ This endpoint supports the following custom media types. For more information, s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/licenses"
 
         query_params = {}
         if featured is not None:
-            query_params['featured'] = featured
+            query_params['featured'] = str(featured).lower() if isinstance(featured, bool) else featured
         if per_page is not None:
             query_params['per_page'] = per_page
         if page is not None:
@@ -147,7 +151,12 @@ This endpoint supports the following custom media types. For more information, s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, LicenseSimple) for item in raw_data]
-        rtnval = PagedList[LicenseSimple](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[LicenseSimple]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, LicenseSimple) for item in raw_data]
+            rtnval = PagedList[LicenseSimple](items, dict(resp.headers), raw_data)
         return rtnval

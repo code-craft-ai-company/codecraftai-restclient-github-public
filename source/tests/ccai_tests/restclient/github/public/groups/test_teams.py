@@ -53,7 +53,8 @@ class TeamsGroupWireTests(unittest.TestCase):
             path_params={"org": "octo-org"},
             body=body,
         )
-        self.assertEqual(found["name"], "Justice League")
+        self.assertIsInstance(found, TeamFull)
+        self.assertEqual(found.name, "Justice League")
         return
 
     def test_list_returns_paged_list_of_teams(self) -> None:

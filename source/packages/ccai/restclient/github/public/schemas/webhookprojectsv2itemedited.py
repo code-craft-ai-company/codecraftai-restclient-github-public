@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Union
+from typing import Any, Dict
 
 from ccai.interfaces.schemafield import Field
 from ccai.interfaces.schemaobject import SchemaObject
@@ -10,7 +10,7 @@ from ccai.interfaces.schemaobject import SchemaObject
 
 class WebhookProjectsV2ItemEdited(SchemaObject):
     action = Field(str, required=True)
-    changes = Field(Union[Dict[str, Any], Dict[str, Any]], description="The changes made to the item may involve modifications in the item's fields and draft issue body. It includes altered values for text, number, date, single select, and iteration fields, along with the GraphQL node ID of the changed field.")
+    changes = Field(Dict[str, Any], description="The changes made to the item may involve modifications in the item's fields and draft issue body. It includes altered values for text, number, date, single select, and iteration fields, along with the GraphQL node ID of the changed field.")
     installation = Field("SimpleInstallation")
     organization = Field("OrganizationSimpleWebhooks", required=True)
     projects_v2_item = Field("ProjectsV2Item", required=True)

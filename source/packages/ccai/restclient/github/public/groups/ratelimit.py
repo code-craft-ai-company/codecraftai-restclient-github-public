@@ -38,9 +38,9 @@ Some categories of endpoints have custom rate limits that are separate from the 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/rate_limit"
 
@@ -60,9 +60,11 @@ Some categories of endpoints have custom rate limits that are separate from the 
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = RateLimitOverview.from_dict(raw_data)
-        return rtnobj
+            rtnval = RateLimitOverview.from_dict(raw_data)
+        return rtnval

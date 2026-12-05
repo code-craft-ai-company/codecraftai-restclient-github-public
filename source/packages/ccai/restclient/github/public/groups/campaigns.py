@@ -30,15 +30,15 @@ in the campaign.
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/campaigns"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -56,12 +56,14 @@ in the campaign.
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CampaignSummary.from_dict(raw_data)
-        return rtnobj
+            rtnval = CampaignSummary.from_dict(raw_data)
+        return rtnval
 
     def delete_campaign(self, org: str, campaign_number: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -77,16 +79,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/campaigns/{campaign_number}"
         path_params = {
             'org': org,
             'campaign_number': campaign_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -104,8 +106,10 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -124,16 +128,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/campaigns/{campaign_number}"
         path_params = {
             'org': org,
             'campaign_number': campaign_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -151,14 +155,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CampaignSummary.from_dict(raw_data)
-        return rtnobj
+            rtnval = CampaignSummary.from_dict(raw_data)
+        return rtnval
 
-    def list_org_campaigns(self, org: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = "desc", state: Optional[str] = None, sort: Optional[str] = "created", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CampaignSummary]:
+    def list_org_campaigns(self, org: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = None, state: Optional[str] = None, sort: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[CampaignSummary]:
         """
             List campaigns for an organization
             
@@ -167,20 +173,23 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
 The authenticated user must be an owner or security manager for the organization to use this endpoint.
 
 OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
+            :param sort: Not sent when None; the service then applies its default "created".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/campaigns"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -208,9 +217,14 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, CampaignSummary) for item in raw_data]
-        rtnval = PagedList[CampaignSummary](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[CampaignSummary]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, CampaignSummary) for item in raw_data]
+            rtnval = PagedList[CampaignSummary](items, dict(resp.headers), raw_data)
         return rtnval
 
     def update_campaign(self, org: str, campaign_number: int, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> CampaignSummary:
@@ -227,16 +241,16 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/campaigns/{campaign_number}"
         path_params = {
             'org': org,
             'campaign_number': campaign_number,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -254,9 +268,11 @@ OAuth app tokens and personal access tokens (classic) need the `security_events`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = CampaignSummary.from_dict(raw_data)
-        return rtnobj
+            rtnval = CampaignSummary.from_dict(raw_data)
+        return rtnval

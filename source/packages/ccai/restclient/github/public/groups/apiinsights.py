@@ -9,19 +9,21 @@ from ccai.restclient.github.public.schemas.orgs import ApiInsightsSummaryStats
 
 class ApiInsightsApiGroup(RestApiGroup):
 
-    def get_route_stats_by_actor(self, org: str, actor_type: str, actor_id: int, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = "desc", sort: Optional[List[str]] = None, api_route_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
+    def get_route_stats_by_actor(self, org: str, actor_type: str, actor_id: int, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = None, sort: Optional[List[str]] = None, api_route_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
             Get route stats by actor
             
             Get API request count statistics for an actor broken down by route within a specified time frame.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/route-stats/{actor_type}/{actor_id}"
         path_params = {
@@ -29,7 +31,7 @@ class ApiInsightsApiGroup(RestApiGroup):
             'actor_type': actor_type,
             'actor_id': actor_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -61,32 +63,36 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
-    def get_subject_stats(self, org: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = "desc", sort: Optional[List[str]] = None, subject_name_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
+    def get_subject_stats(self, org: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = None, sort: Optional[List[str]] = None, subject_name_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
             Get subject stats
             
             Get API request statistics for all subjects within an organization within a specified time frame. Subjects can be users or GitHub Apps.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/subject-stats"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -118,12 +124,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
     def get_summary_stats(self, org: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ApiInsightsSummaryStats:
         """
@@ -135,15 +143,15 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/summary-stats"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -165,12 +173,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ApiInsightsSummaryStats.from_dict(raw_data)
-        return rtnobj
+            rtnval = ApiInsightsSummaryStats.from_dict(raw_data)
+        return rtnval
 
     def get_summary_stats_by_actor(self, org: str, actor_type: str, actor_id: int, min_timestamp: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ApiInsightsSummaryStats:
         """
@@ -182,9 +192,9 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/summary-stats/{actor_type}/{actor_id}"
         path_params = {
@@ -192,7 +202,7 @@ class ApiInsightsApiGroup(RestApiGroup):
             'actor_type': actor_type,
             'actor_id': actor_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -214,12 +224,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ApiInsightsSummaryStats.from_dict(raw_data)
-        return rtnobj
+            rtnval = ApiInsightsSummaryStats.from_dict(raw_data)
+        return rtnval
 
     def get_summary_stats_by_user(self, org: str, user_id: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> ApiInsightsSummaryStats:
         """
@@ -231,16 +243,16 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/summary-stats/users/{user_id}"
         path_params = {
             'org': org,
             'user_id': user_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -262,12 +274,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = ApiInsightsSummaryStats.from_dict(raw_data)
-        return rtnobj
+            rtnval = ApiInsightsSummaryStats.from_dict(raw_data)
+        return rtnval
 
     def get_time_stats(self, org: str, min_timestamp: str, timestamp_increment: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
@@ -279,15 +293,15 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/time-stats"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -311,12 +325,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
     def get_time_stats_by_actor(self, org: str, actor_type: str, actor_id: int, min_timestamp: str, timestamp_increment: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
@@ -328,9 +344,9 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/time-stats/{actor_type}/{actor_id}"
         path_params = {
@@ -338,7 +354,7 @@ class ApiInsightsApiGroup(RestApiGroup):
             'actor_type': actor_type,
             'actor_id': actor_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -362,12 +378,14 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
     def get_time_stats_by_user(self, org: str, user_id: str, min_timestamp: str, timestamp_increment: str, *, max_timestamp: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
@@ -379,16 +397,16 @@ class ApiInsightsApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/time-stats/users/{user_id}"
         path_params = {
             'org': org,
             'user_id': user_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -412,33 +430,37 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval
 
-    def get_user_stats(self, org: str, user_id: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = "desc", sort: Optional[List[str]] = None, actor_name_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
+    def get_user_stats(self, org: str, user_id: str, min_timestamp: str, *, max_timestamp: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, direction: Optional[str] = None, sort: Optional[List[str]] = None, actor_name_substring: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Dict[str, Any]]:
         """
             Get user stats
             
             Get API usage statistics within an organization for a user broken down by the type of access.
+            
+            :param direction: Not sent when None; the service then applies its default "desc".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/insights/api/user-stats/{user_id}"
         path_params = {
             'org': org,
             'user_id': user_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if min_timestamp is not None:
@@ -470,9 +492,11 @@ class ApiInsightsApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = List[Dict[str, Any]].from_dict(raw_data)
-        return rtnobj
+            rtnval = self._parse_item(raw_data, List[Dict[str, Any]])
+        return rtnval

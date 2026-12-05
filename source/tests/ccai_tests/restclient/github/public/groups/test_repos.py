@@ -67,7 +67,8 @@ class ReposGroupWireTests(unittest.TestCase):
             path_params={"org": "octo-org"},
             body=body,
         )
-        self.assertEqual(found["name"], "new-repo")
+        self.assertIsInstance(found, FullRepository)
+        self.assertEqual(found.name, "new-repo")
         return
 
     def test_update_patches_body_and_parses_full_repository(self) -> None:
@@ -125,7 +126,7 @@ class ReposListForOrgPaginationTests(unittest.TestCase):
             method="GET",
             template="/orgs/{org}/repos",
             path_params={"org": "octo-org"},
-            params={"type": "all", "sort": "created", "per_page": 2, "page": 1},
+            params={"per_page": 2, "page": 1},
         )
         self.assertIsInstance(page, PagedList)
         self.assertEqual(len(page), 2)

@@ -26,16 +26,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}"
         path_params = {
             'package_type': package_type,
             'package_name': package_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -53,8 +53,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -73,9 +75,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}"
         path_params = {
@@ -83,7 +85,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -101,8 +103,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -121,9 +125,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}"
         path_params = {
@@ -131,7 +135,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -149,8 +153,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -169,9 +175,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -179,7 +185,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -197,8 +203,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -217,9 +225,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -228,7 +236,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'org': org,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -246,8 +254,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -266,9 +276,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -277,7 +287,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'username': username,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -295,8 +305,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -313,16 +325,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}"
         path_params = {
             'package_type': package_type,
             'package_name': package_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -340,12 +352,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Package.from_dict(raw_data)
-        return rtnobj
+            rtnval = Package.from_dict(raw_data)
+        return rtnval
 
     def get_package_for_organization(self, package_type: str, package_name: str, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Package:
         """
@@ -359,9 +373,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}"
         path_params = {
@@ -369,7 +383,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_name': package_name,
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -387,12 +401,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Package.from_dict(raw_data)
-        return rtnobj
+            rtnval = Package.from_dict(raw_data)
+        return rtnval
 
     def get_package_for_user(self, package_type: str, package_name: str, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Package:
         """
@@ -406,9 +422,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}"
         path_params = {
@@ -416,7 +432,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_name': package_name,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -434,12 +450,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Package.from_dict(raw_data)
-        return rtnobj
+            rtnval = Package.from_dict(raw_data)
+        return rtnval
 
     def get_package_version_for_authenticated_user(self, package_type: str, package_name: str, package_version_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PackageVersion:
         """
@@ -453,9 +471,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -463,7 +481,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_name': package_name,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -481,12 +499,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = PackageVersion.from_dict(raw_data)
-        return rtnobj
+            rtnval = PackageVersion.from_dict(raw_data)
+        return rtnval
 
     def get_package_version_for_organization(self, package_type: str, package_name: str, org: str, package_version_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PackageVersion:
         """
@@ -500,9 +520,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -511,7 +531,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'org': org,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -529,12 +549,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = PackageVersion.from_dict(raw_data)
-        return rtnobj
+            rtnval = PackageVersion.from_dict(raw_data)
+        return rtnval
 
     def get_package_version_for_user(self, package_type: str, package_name: str, package_version_id: int, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PackageVersion:
         """
@@ -548,9 +570,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
         path_params = {
@@ -559,7 +581,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_version_id': package_version_id,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -577,12 +599,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = PackageVersion.from_dict(raw_data)
-        return rtnobj
+            rtnval = PackageVersion.from_dict(raw_data)
+        return rtnval
 
     def list_docker_migration_conflicting_packages_for_authenticated_user(self, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Package]:
         """
@@ -596,9 +620,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/docker/conflicts"
 
@@ -618,9 +642,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_docker_migration_conflicting_packages_for_organization(self, org: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Package]:
         """
@@ -634,15 +664,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/docker/conflicts"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -660,9 +690,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_docker_migration_conflicting_packages_for_user(self, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Package]:
         """
@@ -676,15 +712,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/docker/conflicts"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -702,32 +738,40 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = items
+        return rtnval
 
-    def list_package_versions_for_package_owned_by_authenticated_user(self, package_type: str, package_name: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, state: Optional[str] = "active", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[PackageVersion]:
+    def list_package_versions_for_package_owned_by_authenticated_user(self, package_type: str, package_name: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[PackageVersion]:
         """
             List package versions for a package owned by the authenticated user
             
             Lists package versions for a package owned by the authenticated user.
 
 OAuth app tokens and personal access tokens (classic) need the `read:packages` scope to use this endpoint. For more information, see "[About permissions for GitHub Packages](https://docs.github.com/packages/learn-github-packages/about-permissions-for-github-packages#permissions-for-repository-scoped-packages)."
+            
+            :param state: Not sent when None; the service then applies its default "active".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}/versions"
         path_params = {
             'package_type': package_type,
             'package_name': package_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -751,26 +795,33 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, PackageVersion) for item in raw_data]
-        rtnval = PagedList[PackageVersion](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[PackageVersion]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, PackageVersion) for item in raw_data]
+            rtnval = PagedList[PackageVersion](items, dict(resp.headers), raw_data)
         return rtnval
 
-    def list_package_versions_for_package_owned_by_org(self, package_type: str, package_name: str, org: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, state: Optional[str] = "active", exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[PackageVersion]:
+    def list_package_versions_for_package_owned_by_org(self, package_type: str, package_name: str, org: str, *, page: Optional[int] = 1, per_page: Optional[int] = 30, state: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[PackageVersion]:
         """
             List package versions for a package owned by an organization
             
             Lists package versions for a package owned by an organization.
 
 OAuth app tokens and personal access tokens (classic) need the `read:packages` scope to use this endpoint. For more information, see "[About permissions for GitHub Packages](https://docs.github.com/packages/learn-github-packages/about-permissions-for-github-packages#permissions-for-repository-scoped-packages)."
+            
+            :param state: Not sent when None; the service then applies its default "active".
         """
         client = self.client
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}/versions"
         path_params = {
@@ -778,7 +829,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_name': package_name,
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if page is not None:
@@ -802,9 +853,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, PackageVersion) for item in raw_data]
-        rtnval = PagedList[PackageVersion](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[PackageVersion]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, PackageVersion) for item in raw_data]
+            rtnval = PagedList[PackageVersion](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_package_versions_for_package_owned_by_user(self, package_type: str, package_name: str, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[PackageVersion]:
@@ -819,9 +875,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}/versions"
         path_params = {
@@ -829,7 +885,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             'package_name': package_name,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -847,9 +903,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, PackageVersion) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, PackageVersion) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def list_packages_for_authenticated_user(self, package_type: str, *, visibility: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Package]:
         """
@@ -863,9 +925,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/packages"
 
@@ -893,9 +955,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Package]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_packages_for_organization(self, org: str, package_type: str, *, visibility: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Package]:
@@ -910,15 +977,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if package_type is not None:
@@ -944,9 +1011,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Package]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_packages_for_user(self, username: str, package_type: str, *, visibility: Optional[str] = None, page: Optional[int] = 1, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Package]:
@@ -961,15 +1033,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if package_type is not None:
@@ -995,9 +1067,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` s
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Package) for item in raw_data]
-        rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Package]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Package) for item in raw_data]
+            rtnval = PagedList[Package](items, dict(resp.headers), raw_data)
         return rtnval
 
     def restore_package_for_authenticated_user(self, package_type: str, package_name: str, *, token: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -1016,16 +1093,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}/restore"
         path_params = {
             'package_type': package_type,
             'package_name': package_name,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if token is not None:
@@ -1045,8 +1122,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1069,9 +1148,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}/restore"
         path_params = {
@@ -1079,7 +1158,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if token is not None:
@@ -1099,8 +1178,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1123,9 +1204,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}/restore"
         path_params = {
@@ -1133,7 +1214,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if token is not None:
@@ -1153,8 +1234,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1175,9 +1258,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
         path_params = {
@@ -1185,7 +1268,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'package_name': package_name,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1203,8 +1286,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1227,9 +1312,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
         path_params = {
@@ -1238,7 +1323,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'org': org,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1256,8 +1341,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1280,9 +1367,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
         path_params = {
@@ -1291,7 +1378,7 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             'username': username,
             'package_version_id': package_version_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1309,8 +1396,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:packages` a
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval

@@ -58,8 +58,8 @@ class RepositoryAdvisory(SchemaObject):
     summary = Field(str, required=True, description="A short summary of the advisory.")
     description = Field(Optional[str], required=True, description="A detailed description of what the advisory entails.")
     severity = Field(Optional[str], required=True, description="The severity of the advisory.")
-    author = Field(Optional[str], required=True, description="The author of the advisory.")
-    publisher = Field(Optional[str], required=True, description="The publisher of the advisory.")
+    author = Field(Optional[Dict[str, Any]], required=True, description="The author of the advisory.")
+    publisher = Field(Optional[Dict[str, Any]], required=True, description="The publisher of the advisory.")
     identifiers = Field(List[Dict[str, Any]], required=True)
     state = Field(str, required=True, description="The state of the advisory.")
     created_at = Field(Optional[str], required=True, description="The date and time of when the advisory was created, in ISO 8601 format.")
@@ -77,7 +77,7 @@ class RepositoryAdvisory(SchemaObject):
     credits_detailed = Field(Optional[List["RepositoryAdvisoryCredit"]], required=True)
     collaborating_users = Field(Optional[List["SimpleUser"]], required=True, description="A list of users that collaborate on the advisory.")
     collaborating_teams = Field(Optional[List["Team"]], required=True, description="A list of teams that collaborate on the advisory.")
-    private_fork = Field(Optional[str], required=True, description="A temporary private fork of the advisory's repository for collaborating on a fix.")
+    private_fork = Field(Optional[Dict[str, Any]], required=True, description="A temporary private fork of the advisory's repository for collaborating on a fix.")
 
 
 class RepositoryAdvisoryCreate(SchemaObject):

@@ -9,18 +9,32 @@
 
 from __future__ import annotations
 
-from base64 import b64encode
-from typing import Dict, Optional
+import logging
 
-from requests import Session
+from base64 import b64encode
+from http import HTTPStatus
+from typing import Dict, Optional, Union
+
+from requests import Response, Session
+
+from ccai.errors.exceptions import ConfigurationError
+from ccai.errors.raising import format_http_error_message
 
 from ccai.credentials.basecredential import BaseCredential
 from ccai.credentials.basiccredential import BasicCredential
+from ccai.credentials.githubappcredential import GithubAppCredential
 
 from ccai.restclient.base.aspectsrest import AspectsRest, DEFAULT_REST_ASPECTS
 from ccai.restclient.base.restclientbase import RestClientBase
 
 from ccai.credentials.githubtokencredential import GithubTokenCredential
+
+from ccai.restclient.github.public.githuberrors import (
+    GithubRateLimitForbiddenError,
+    GithubRateLimitTooManyRequestsError,
+    RATE_LIMIT_REMAINING_HEADER,
+    RETRY_AFTER_HEADER,
+)
 
 
 class GithubRestClientBase(RestClientBase):
@@ -28,6 +42,20 @@ class GithubRestClientBase(RestClientBase):
         The :class:`GithubRestClientBase` object provides GitHub specific authentication
         logic for both password based and token based credentials.
     """
+
+    # GitHub answers 403 for rate limiting and for missing permissions as well as for bad credentials, so
+    # only a 401 discards the session and re-authenticates; a rate-limited call is not sent twice.
+    AUTHENTICATION_FAILURE_STATUSES = (HTTPStatus.UNAUTHORIZED,)
+
+    # The words GitHub puts in the message of a rate-limit answer ("API rate limit exceeded ...",
+    # "You have exceeded a secondary rate limit ...").
+    RATE_LIMIT_MESSAGE_MARKER = b"rate limit"
+
+    # What a caller can construct the client with, named in the error for a credential it cannot use.
+    SUPPORTED_CREDENTIALS_DESCRIPTION = (
+        "BasicCredential (username and password), GithubTokenCredential (token), or a credential "
+        "exposing a 'token' or 'access_token' attribute"
+    )
 
     def __init__(self, host: str, credential: BaseCredential, port: Optional[int] = None, scheme: Optional[str] = "https", headers: Optional[Dict[str, str]] = None, verify_certificate: Optional[bool] = None, aspects: AspectsRest = DEFAULT_REST_ASPECTS):
         """
@@ -51,6 +79,8 @@ class GithubRestClientBase(RestClientBase):
         """
             Authenticate with GitHub using the provided credential.
 
+            :raises: ConfigurationError for a :class:`GithubAppCredential`; GitHub App authentication
+                     is not implemented.
             :raises: RuntimeError if the credential type is not supported.
         """
         credential = self._credential
@@ -72,8 +102,18 @@ class GithubRestClientBase(RestClientBase):
             :param credential: The credential used to authenticate.
 
             :returns: Dictionary containing Authorization header.
+            :raises: ConfigurationError for a :class:`GithubAppCredential`; the GitHub App flow (a
+                     signed JWT exchanged for an installation token) is not implemented.
             :raises: RuntimeError if the credential type is not supported.
         """
+        if isinstance(credential, GithubAppCredential):
+            errmsg = (
+                f"The GitHub REST client cannot authenticate with the GithubAppCredential '{credential.identifier}': "
+                "GitHub App authentication is not implemented. "
+                f"Supported credentials: {self.SUPPORTED_CREDENTIALS_DESCRIPTION}."
+            )
+            raise ConfigurationError(errmsg)
+
         if isinstance(credential, BasicCredential):
             return self._build_basic_auth_headers(credential.username, credential.password)
 
@@ -107,6 +147,68 @@ class GithubRestClientBase(RestClientBase):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {token_value}"
         }
+
+    def _is_rate_limited(self, resp: Response) -> bool:
+        """
+            Decides whether a response is one of GitHub's rate-limit answers: a 429, or a 403 that
+            carries ``Retry-After``, reports ``X-RateLimit-Remaining: 0`` or says "rate limit" in its
+            body.  Any other 403 is a permission failure.
+
+            :param resp: The response received.
+
+            :returns: ``True`` when the response reports a primary or a secondary rate limit.
+        """
+        rtnval = False
+
+        found_status = resp.status_code
+        if found_status == HTTPStatus.TOO_MANY_REQUESTS:
+            rtnval = True
+        elif found_status == HTTPStatus.FORBIDDEN:
+            headers = resp.headers
+            remaining = headers.get(RATE_LIMIT_REMAINING_HEADER)
+            if headers.get(RETRY_AFTER_HEADER) is not None:
+                rtnval = True
+            elif remaining is not None and str(remaining).strip() == "0":
+                rtnval = True
+            else:
+                resp_content = resp.content
+                if resp_content and self.RATE_LIMIT_MESSAGE_MARKER in resp_content.lower():
+                    rtnval = True
+
+        return rtnval
+
+    def _raise_for_unexpected_status(self, resp: Response, call_url: str, context_msg: Union[str, None],
+                                     logger: logging.Logger):
+        """
+            Logs and raises the error for a response whose status is not one of the expected codes.
+            A rate-limited response raises a :class:`GithubRateLimitError` that carries the
+            ``Retry-After`` and ``X-RateLimit-*`` values GitHub sent, so the caller can decide when to
+            send again; the client itself does not wait or re-send.  The error is still an instance of
+            the :class:`HttpForbiddenError` (403) or :class:`HttpTooManyRequestsError` (429) raised for
+            that status, with the same message.  Every other response is raised by the shared base.
+
+            :param resp: The response with the unexpected status.
+            :param call_url: The URL of the call.
+            :param context_msg: Context message for error reporting.
+            :param logger: The logger to report the error on.
+
+            :raises: :class:`GithubRateLimitForbiddenError` or :class:`GithubRateLimitTooManyRequestsError`
+                     for a rate-limited response, otherwise the error the shared base raises.
+        """
+        if self._is_rate_limited(resp):
+            found_status = resp.status_code
+
+            errmsg = format_http_error_message(found_status, resp.content, call_url, context=context_msg)
+            logger.error(errmsg)
+
+            error_type = GithubRateLimitForbiddenError
+            if found_status == HTTPStatus.TOO_MANY_REQUESTS:
+                error_type = GithubRateLimitTooManyRequestsError
+
+            raise error_type(errmsg, headers=resp.headers)
+
+        super()._raise_for_unexpected_status(resp, call_url, context_msg, logger)
+        return
 
     def _get_token_value(self, credential: BaseCredential) -> Optional[str]:
         token_value = getattr(credential, "token", None)

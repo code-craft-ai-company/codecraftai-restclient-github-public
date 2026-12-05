@@ -106,7 +106,9 @@ knowing rather than the individual signatures:
 4. Build `query_params`, skipping any parameter left at `None`.
 5. Default `exp_status` to the operation's 2xx codes from the spec.
 6. Call `client.perform_call(...)`.
-7. Parse: `None` for 204/205 and empty-bodied 202; `SchemaObject.from_dict` for
+7. Parse: an empty body (204/205 or a zero-length 2xx) returns an empty list or
+   `PagedList` for a list operation and `None` otherwise, and a list
+   operation's 202 returns `None` (requirement 5); `SchemaObject.from_dict` for
    a single object; a list comprehension over `_parse_item` wrapped in
    `PagedList` for a paged collection.
 

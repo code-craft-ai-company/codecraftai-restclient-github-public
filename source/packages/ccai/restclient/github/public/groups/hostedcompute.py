@@ -13,7 +13,7 @@ class HostedComputeApiGroup(RestApiGroup):
         Manage hosted compute networking resources.
     """
 
-    def create_network_configuration_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_network_configuration_for_org(self, org: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> NetworkConfiguration:
         """
             Create a hosted compute network configuration for an organization
             
@@ -25,15 +25,15 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-configurations"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -51,10 +51,13 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = NetworkConfiguration.from_dict(raw_data)
         return rtnval
 
     def delete_network_configuration_from_org(self, org: str, network_configuration_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -69,16 +72,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-configurations/{network_configuration_id}"
         path_params = {
             'org': org,
             'network_configuration_id': network_configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -96,8 +99,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -114,16 +119,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-configurations/{network_configuration_id}"
         path_params = {
             'org': org,
             'network_configuration_id': network_configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -141,12 +146,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = NetworkConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = NetworkConfiguration.from_dict(raw_data)
+        return rtnval
 
     def get_network_settings_for_org(self, org: str, network_settings_id: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> NetworkSettings:
         """
@@ -160,16 +167,16 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-settings/{network_settings_id}"
         path_params = {
             'org': org,
             'network_settings_id': network_settings_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -187,12 +194,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = NetworkSettings.from_dict(raw_data)
-        return rtnobj
+            rtnval = NetworkSettings.from_dict(raw_data)
+        return rtnval
 
     def list_network_configurations_for_org(self, org: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
         """
@@ -206,15 +215,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-configurations"
         path_params = {
             'org': org,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -236,8 +245,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:network_con
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -255,16 +266,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/orgs/{org}/settings/network-configurations/{network_configuration_id}"
         path_params = {
             'org': org,
             'network_configuration_id': network_configuration_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -282,9 +293,11 @@ OAuth app tokens and personal access tokens (classic) need the `write:network_co
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = NetworkConfiguration.from_dict(raw_data)
-        return rtnobj
+            rtnval = NetworkConfiguration.from_dict(raw_data)
+        return rtnval

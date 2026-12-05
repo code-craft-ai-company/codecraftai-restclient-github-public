@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, Dict
+
 from ccai.interfaces.schemafield import Field
 from ccai.interfaces.schemaobject import SchemaObject
 
@@ -13,5 +15,5 @@ class WebhookWorkflowJobCompleted(SchemaObject):
     organization = Field("OrganizationSimpleWebhooks")
     repository = Field("RepositoryWebhooks", required=True)
     sender = Field("SimpleUser", required=True)
-    workflow_job = Field(str, required=True)
+    workflow_job = Field(Dict[str, Any], required=True)
     deployment = Field("Deployment")

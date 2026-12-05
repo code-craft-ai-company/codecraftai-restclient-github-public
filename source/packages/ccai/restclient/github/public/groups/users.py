@@ -22,7 +22,7 @@ class UsersApiGroup(RestApiGroup):
         Interact with and view information about users and also current user.
     """
 
-    def add_email_for_authenticated_user(self, body: Union[Dict[str, Any], List[str], str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_email_for_authenticated_user(self, body: Union[Dict[str, Any], List[str], str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Email]:
         """
             Add an email address for the authenticated user
             
@@ -32,9 +32,9 @@ class UsersApiGroup(RestApiGroup):
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/emails"
 
@@ -54,13 +54,17 @@ class UsersApiGroup(RestApiGroup):
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            items = [self._parse_item(item, Email) for item in raw_data]
+            rtnval = items
         return rtnval
 
-    def add_social_account_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def add_social_account_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[SocialAccount]:
         """
             Add social accounts for the authenticated user
             
@@ -72,9 +76,9 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/social_accounts"
 
@@ -94,10 +98,14 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnval = None
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            items = [self._parse_item(item, SocialAccount) for item in raw_data]
+            rtnval = items
         return rtnval
 
     def block(self, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
@@ -110,15 +118,15 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/blocks/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -136,8 +144,10 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -152,15 +162,15 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/blocks/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -178,8 +188,10 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -192,16 +204,16 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/following/{target_user}"
         path_params = {
             'username': username,
             'target_user': target_user,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -219,8 +231,10 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -233,15 +247,15 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/following/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -259,13 +273,15 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
 
-    def create_gpg_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_gpg_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GpgKey:
         """
             Create a GPG key for the authenticated user
             
@@ -277,9 +293,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:gpg_key` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/gpg_keys"
 
@@ -299,13 +315,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:gpg_key` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = GpgKey.from_dict(raw_data)
         return rtnval
 
-    def create_public_ssh_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_public_ssh_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Key:
         """
             Create a public SSH key for the authenticated user
             
@@ -317,9 +336,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:gpg_key` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/keys"
 
@@ -339,13 +358,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:gpg_key` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = Key.from_dict(raw_data)
         return rtnval
 
-    def create_ssh_signing_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def create_ssh_signing_key_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> SshSigningKey:
         """
             Create a SSH signing key for the authenticated user
             
@@ -357,9 +379,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/ssh_signing_keys"
 
@@ -379,13 +401,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
-            rtnval = resp.json()
+            raw_data = resp.json()
+            rtnval = SshSigningKey.from_dict(raw_data)
         return rtnval
 
-    def delete_attestations_bulk(self, username: str, body: Union[str, str], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
+    def delete_attestations_bulk(self, username: str, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
             Delete attestations in bulk
             
@@ -395,15 +420,15 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/attestations/delete-request"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -421,8 +446,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -437,16 +464,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/attestations/{attestation_id}"
         path_params = {
             'username': username,
             'attestation_id': attestation_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -464,8 +491,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -480,16 +509,16 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/attestations/digest/{subject_digest}"
         path_params = {
             'username': username,
             'subject_digest': subject_digest,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['subject_digest'])
 
         query_params = None
 
@@ -507,8 +536,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -523,9 +554,9 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/emails"
 
@@ -545,8 +576,10 @@ OAuth app tokens and personal access tokens (classic) need the `write:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -563,15 +596,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:gpg_key` s
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/gpg_keys/{gpg_key_id}"
         path_params = {
             'gpg_key_id': gpg_key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -589,8 +622,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:gpg_key` s
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -607,15 +642,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:public_key
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/keys/{key_id}"
         path_params = {
             'key_id': key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -633,8 +668,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:public_key
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -651,9 +688,9 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/social_accounts"
 
@@ -673,8 +710,10 @@ OAuth app tokens and personal access tokens (classic) need the `user` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -691,15 +730,15 @@ OAuth app tokens and personal access tokens (classic) need the `admin:ssh_signin
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/ssh_signing_keys/{ssh_signing_key_id}"
         path_params = {
             'ssh_signing_key_id': ssh_signing_key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -717,8 +756,10 @@ OAuth app tokens and personal access tokens (classic) need the `admin:ssh_signin
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -735,15 +776,15 @@ OAuth app tokens and personal access tokens (classic) need the `user:follow` sco
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/following/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -761,8 +802,10 @@ OAuth app tokens and personal access tokens (classic) need the `user:follow` sco
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -777,9 +820,9 @@ OAuth app tokens and personal access tokens (classic) need the `user:follow` sco
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user"
 
@@ -799,8 +842,10 @@ OAuth app tokens and personal access tokens (classic) need the `user:follow` sco
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Union[PrivateUser, PublicUser])
@@ -822,15 +867,15 @@ The Emails API enables you to list all of your email addresses, and toggle a pri
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/{account_id}"
         path_params = {
             'account_id': account_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -848,8 +893,10 @@ The Emails API enables you to list all of your email addresses, and toggle a pri
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Union[PrivateUser, PublicUser])
@@ -871,15 +918,15 @@ The Emails API enables you to list all of your email addresses, and toggle a pri
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -897,8 +944,10 @@ The Emails API enables you to list all of your email addresses, and toggle a pri
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Union[PrivateUser, PublicUser])
@@ -918,15 +967,15 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/hovercard"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if subject_type is not None:
@@ -948,12 +997,14 @@ OAuth app tokens and personal access tokens (classic) need the `repo` scope to u
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Hovercard.from_dict(raw_data)
-        return rtnobj
+            rtnval = Hovercard.from_dict(raw_data)
+        return rtnval
 
     def get_gpg_key_for_authenticated_user(self, gpg_key_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> GpgKey:
         """
@@ -967,15 +1018,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/gpg_keys/{gpg_key_id}"
         path_params = {
             'gpg_key_id': gpg_key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -993,12 +1044,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = GpgKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = GpgKey.from_dict(raw_data)
+        return rtnval
 
     def get_public_ssh_key_for_authenticated_user(self, key_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Key:
         """
@@ -1012,15 +1065,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/keys/{key_id}"
         path_params = {
             'key_id': key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1038,12 +1091,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = Key.from_dict(raw_data)
-        return rtnobj
+            rtnval = Key.from_dict(raw_data)
+        return rtnval
 
     def get_ssh_signing_key_for_authenticated_user(self, ssh_signing_key_id: int, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> SshSigningKey:
         """
@@ -1057,15 +1112,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/ssh_signing_keys/{ssh_signing_key_id}"
         path_params = {
             'ssh_signing_key_id': ssh_signing_key_id,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1083,12 +1138,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = SshSigningKey.from_dict(raw_data)
-        return rtnobj
+            rtnval = SshSigningKey.from_dict(raw_data)
+        return rtnval
 
     def list(self, *, since: Optional[int] = None, per_page: Optional[int] = 30, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
         """
@@ -1102,9 +1159,9 @@ Note: Pagination is powered exclusively by the `since` parameter. Use the [Link 
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/users"
 
@@ -1128,9 +1185,14 @@ Note: Pagination is powered exclusively by the `since` parameter. Use the [Link 
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_attestations(self, username: str, subject_digest: str, *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, predicate_type: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -1147,16 +1209,16 @@ The collection of attestations returned by this endpoint is filtered according t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/attestations/{subject_digest}"
         path_params = {
             'username': username,
             'subject_digest': subject_digest,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params, multi_segment=['subject_digest'])
 
         query_params = {}
         if per_page is not None:
@@ -1182,11 +1244,16 @@ The collection of attestations returned by this endpoint is filtered according t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnval = self._parse_item(raw_data, Dict[str, Any])
+            if resp.status_code == 201:
+                rtnval = self._parse_item(raw_data, Dict[str, Any])
+            else:
+                rtnval = self._parse_item(raw_data, Dict[str, Any])
         return rtnval
 
     def list_attestations_bulk(self, username: str, body: Dict[str, Any], *, per_page: Optional[int] = 30, before: Optional[str] = None, after: Optional[str] = None, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Dict[str, Any]:
@@ -1203,15 +1270,15 @@ The collection of attestations returned by this endpoint is filtered according t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/attestations/bulk-list"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1235,8 +1302,10 @@ The collection of attestations returned by this endpoint is filtered according t
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
             rtnval = self._parse_item(raw_data, Dict[str, Any])
@@ -1252,9 +1321,9 @@ The collection of attestations returned by this endpoint is filtered according t
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/blocks"
 
@@ -1278,9 +1347,14 @@ The collection of attestations returned by this endpoint is filtered according t
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_emails_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Email]:
@@ -1296,9 +1370,9 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/emails"
 
@@ -1322,9 +1396,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Email) for item in raw_data]
-        rtnval = PagedList[Email](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Email]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Email) for item in raw_data]
+            rtnval = PagedList[Email](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_followed_by_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
@@ -1337,9 +1416,9 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/following"
 
@@ -1363,9 +1442,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_followers_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
@@ -1378,9 +1462,9 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/followers"
 
@@ -1404,9 +1488,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_followers_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
@@ -1419,15 +1508,15 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/followers"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1449,9 +1538,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_following_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SimpleUser]:
@@ -1464,15 +1558,15 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/following"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1494,9 +1588,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SimpleUser) for item in raw_data]
-        rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SimpleUser]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SimpleUser) for item in raw_data]
+            rtnval = PagedList[SimpleUser](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_gpg_keys_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GpgKey]:
@@ -1511,9 +1610,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/gpg_keys"
 
@@ -1537,9 +1636,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GpgKey) for item in raw_data]
-        rtnval = PagedList[GpgKey](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GpgKey]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GpgKey) for item in raw_data]
+            rtnval = PagedList[GpgKey](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_gpg_keys_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[GpgKey]:
@@ -1552,15 +1656,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/gpg_keys"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1582,9 +1686,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:gpg_key` sc
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, GpgKey) for item in raw_data]
-        rtnval = PagedList[GpgKey](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[GpgKey]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, GpgKey) for item in raw_data]
+            rtnval = PagedList[GpgKey](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_emails_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Email]:
@@ -1601,9 +1710,9 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/public_emails"
 
@@ -1627,9 +1736,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Email) for item in raw_data]
-        rtnval = PagedList[Email](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Email]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Email) for item in raw_data]
+            rtnval = PagedList[Email](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_keys_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[KeySimple]:
@@ -1642,15 +1756,15 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/keys"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1672,9 +1786,14 @@ OAuth app tokens and personal access tokens (classic) need the `user:email` scop
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, KeySimple) for item in raw_data]
-        rtnval = PagedList[KeySimple](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[KeySimple]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, KeySimple) for item in raw_data]
+            rtnval = PagedList[KeySimple](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_public_ssh_keys_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[Key]:
@@ -1689,9 +1808,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/keys"
 
@@ -1715,9 +1834,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Key) for item in raw_data]
-        rtnval = PagedList[Key](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[Key]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Key) for item in raw_data]
+            rtnval = PagedList[Key](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_social_accounts_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SocialAccount]:
@@ -1730,9 +1854,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/social_accounts"
 
@@ -1756,9 +1880,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SocialAccount) for item in raw_data]
-        rtnval = PagedList[SocialAccount](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SocialAccount]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SocialAccount) for item in raw_data]
+            rtnval = PagedList[SocialAccount](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_social_accounts_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SocialAccount]:
@@ -1771,15 +1900,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/social_accounts"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1801,9 +1930,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:public_key`
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SocialAccount) for item in raw_data]
-        rtnval = PagedList[SocialAccount](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SocialAccount]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SocialAccount) for item in raw_data]
+            rtnval = PagedList[SocialAccount](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_ssh_signing_keys_for_authenticated_user(self, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SshSigningKey]:
@@ -1818,9 +1952,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/ssh_signing_keys"
 
@@ -1844,9 +1978,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SshSigningKey) for item in raw_data]
-        rtnval = PagedList[SshSigningKey](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SshSigningKey]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SshSigningKey) for item in raw_data]
+            rtnval = PagedList[SshSigningKey](items, dict(resp.headers), raw_data)
         return rtnval
 
     def list_ssh_signing_keys_for_user(self, username: str, *, per_page: Optional[int] = 30, page: Optional[int] = 1, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> PagedList[SshSigningKey]:
@@ -1859,15 +1998,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/users/{username}/ssh_signing_keys"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = {}
         if per_page is not None:
@@ -1889,9 +2028,14 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, SshSigningKey) for item in raw_data]
-        rtnval = PagedList[SshSigningKey](items, dict(resp.headers), raw_data)
+        if len(resp.content) == 0:
+            rtnval = PagedList[SshSigningKey]([], dict(resp.headers), None)
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, SshSigningKey) for item in raw_data]
+            rtnval = PagedList[SshSigningKey](items, dict(resp.headers), raw_data)
         return rtnval
 
     def set_primary_email_visibility_for_authenticated_user(self, body: Dict[str, Any], *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> List[Email]:
@@ -1904,9 +2048,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user/email/visibility"
 
@@ -1926,9 +2070,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        raw_data = resp.json()
-        items = [self._parse_item(item, Email) for item in raw_data]
-        return items
+        if len(resp.content) == 0:
+            rtnval = []
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
+        else:
+            raw_data = resp.json()
+            items = [self._parse_item(item, Email) for item in raw_data]
+            rtnval = items
+        return rtnval
 
     def unblock(self, username: str, *, exp_status: Optional[List[int]] = None, headers: Optional[Dict[str, str]] = None, aspects: Optional[AspectsRest] = None) -> Any:
         """
@@ -1940,15 +2090,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/blocks/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -1966,8 +2116,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -1982,15 +2134,15 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         leaf_template = "/user/following/{username}"
         path_params = {
             'username': username,
         }
-        call_leaf = leaf_template.format(**path_params)
+        call_leaf = self.format_leaf(leaf_template, path_params=path_params)
 
         query_params = None
 
@@ -2008,8 +2160,10 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
+        if len(resp.content) == 0:
             rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             rtnval = resp.json()
         return rtnval
@@ -2024,9 +2178,9 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
         if aspects is None:
             aspects = client.aspects
 
-        header_params = client.headers
+        header_params = dict(client.headers)
         if headers is not None:
-            header_params = headers
+            header_params = dict(headers)
 
         call_leaf = "/user"
 
@@ -2046,9 +2200,11 @@ OAuth app tokens and personal access tokens (classic) need the `read:ssh_signing
             context_msg=None,
             aspects=aspects,
         )
-        if resp.status_code in (204, 205) or (resp.status_code == 202 and len(resp.content) == 0):
-            rtnobj = None
+        if len(resp.content) == 0:
+            rtnval = None
+        elif self._is_raw_response(resp):
+            rtnval = self._read_raw_body(resp)
         else:
             raw_data = resp.json()
-            rtnobj = PrivateUser.from_dict(raw_data)
-        return rtnobj
+            rtnval = PrivateUser.from_dict(raw_data)
+        return rtnval
