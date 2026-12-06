@@ -16,5 +16,5 @@ class ScimError(SchemaObject):
     documentation_url = Field(Optional[str])
     detail = Field(Optional[str])
     status = Field(int)
-    scimtype = Field(Optional[str])
+    scimtype = Field(Optional[str], wire_name='scimType')
     schemas = Field(List[str])

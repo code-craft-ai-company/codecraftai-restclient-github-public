@@ -10,5 +10,5 @@ class IssueEventRename(SchemaObject):
     """
         Issue Event Rename
     """
-    op_from = Field(str, required=True)
+    op_from = Field(str, required=True, wire_name='from')
     to = Field(str, required=True)

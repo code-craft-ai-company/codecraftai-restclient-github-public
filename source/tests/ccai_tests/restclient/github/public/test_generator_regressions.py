@@ -4,7 +4,8 @@
     :synopsis: Regression tests for the defects fixed by regenerating the
         client with codecraftai-restclient-base 1.3.0 (MYT-095, 096, 230, 439,
         440, 441, 442, 605, 783, 786, 870, 871, 884) and for the GitHub client
-        base's re-authentication statuses (rate-limit 403).
+        base's re-authentication statuses (rate-limit 403); MYT-787 (JSON keys
+        that are not their Python name, regenerated with restclient-base 1.4.0).
 
     Every test drives the client through the shared :class:`FakeSession`; no
     network is touched.
@@ -13,17 +14,25 @@
 """
 
 import gc
+import importlib
+import inspect
+import pkgutil
 import unittest
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
+
+from ccai.interfaces.schemaobject import SchemaObject
 
 from ccai.errors.exceptions import HttpForbiddenError, SemanticError
 
 from ccai.restclient.base.pagedlist import PagedList
 
+import ccai.restclient.github.public.schemas as github_schemas
+
 from ccai.restclient.github.public.githubpublicrestclient import GithubPublicRestClient
 from ccai.restclient.github.public.schemas.actions import SelectedActions
 from ccai.restclient.github.public.schemas.issues import Issue
+from ccai.restclient.github.public.schemas.repos import BranchWithProtection
 
 from ccai_tests.testshared.github.clientfactory import make_public_client, make_token_credential
 from ccai_tests.testshared.restclient.fakesession import FakeSession
@@ -208,6 +217,69 @@ class PagingAndRuntimeRegressionTests(unittest.TestCase):
 
         with self.assertRaises(SemanticError):
             group.get()
+        return
+
+
+class WireNameRegressionTests(unittest.TestCase):
+    """
+        MYT-787: a property whose JSON key is not its Python name ('_links',
+        'usageItems', 'scimType', 'from') carries the key as Field(wire_name=),
+        so from_dict reads it and to_dict writes it back.
+    """
+
+    # The 21 renamed properties of the checked-in spec, by JSON key.
+    EXPECTED_WIRE_NAME_COUNTS = {"_links": 17, "usageItems": 2, "scimType": 1, "from": 1}
+
+    def _renamed_properties(self) -> List[Tuple[type, str, str]]:
+        found: List[Tuple[type, str, str]] = []
+
+        for module_info in pkgutil.iter_modules(github_schemas.__path__):
+            module = importlib.import_module(github_schemas.__name__ + "." + module_info.name)
+            for _, schema_class in inspect.getmembers(module, inspect.isclass):
+                if not issubclass(schema_class, SchemaObject) or schema_class.__module__ != module.__name__:
+                    continue
+                # The class's own fields only, so an inherited field is counted once.
+                for field_name, field in schema_class.__dict__.items():
+                    wire_name = getattr(field, "wire_name", None)
+                    if wire_name is not None:
+                        found.append((schema_class, field_name, wire_name))
+
+        return found
+
+    def test_myt787_links_wire_name_maps_to_field(self) -> None:
+        # Verifier repro (verification/.../test_github_public_defects.py).
+        payload = {"name": "main", "commit": {"sha": "a"}, "_links": {"html": "h", "self": "s"},
+                   "protected": False, "protection": {}, "protection_url": "u"}
+
+        branch = BranchWithProtection.from_dict(payload)
+
+        self.assertEqual(branch.links, {"html": "h", "self": "s"})
+        self.assertIn("_links", branch.to_dict())
+        self.assertNotIn("links", branch.to_dict())
+        return
+
+    def test_myt787_exactly_the_21_renamed_properties_carry_a_wire_name(self) -> None:
+        counts: Dict[str, int] = {}
+        for _, _, wire_name in self._renamed_properties():
+            counts[wire_name] = counts.get(wire_name, 0) + 1
+
+        self.assertEqual(counts, self.EXPECTED_WIRE_NAME_COUNTS)
+        return
+
+    def test_myt787_every_renamed_property_round_trips(self) -> None:
+        for schema_class, field_name, wire_name in self._renamed_properties():
+            with self.subTest(schema=schema_class.__name__, field=field_name, wire_name=wire_name):
+                # Every field of the schema, keyed as on the wire, each with its own value.
+                payload: Dict[str, Any] = {}
+                for nxt_name, nxt_field in schema_class._fields.items():
+                    nxt_key = nxt_field.wire_name if nxt_field.wire_name is not None else nxt_name
+                    payload[nxt_key] = "value-of-" + nxt_key
+
+                found = schema_class.from_dict(payload)
+
+                self.assertEqual(getattr(found, field_name), "value-of-" + wire_name)
+                # Same keys (the JSON key, not the Python name) and same values.
+                self.assertEqual(found.to_dict(), payload)
         return
 
 

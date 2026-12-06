@@ -44,7 +44,7 @@ class PullRequestSimple(SchemaObject):
     requested_teams = Field(Optional[List["Team"]])
     head = Field(Dict[str, Any], required=True)
     base = Field(Dict[str, Any], required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     author_association = Field(str, required=True)
     auto_merge = Field("AutoMerge", required=True)
     draft = Field(bool, description="Indicates whether or not the pull request is a draft.")

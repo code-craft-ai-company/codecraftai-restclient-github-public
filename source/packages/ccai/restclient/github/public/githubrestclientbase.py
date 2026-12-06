@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 
 from base64 import b64encode
@@ -18,7 +19,7 @@ from typing import Dict, Optional, Union
 from requests import Response, Session
 
 from ccai.errors.exceptions import ConfigurationError
-from ccai.errors.raising import format_http_error_message
+from ccai.errors.raising import format_http_error_message, raise_for_http_status
 
 from ccai.credentials.basecredential import BaseCredential
 from ccai.credentials.basiccredential import BasicCredential
@@ -50,6 +51,11 @@ class GithubRestClientBase(RestClientBase):
     # The words GitHub puts in the message of a rate-limit answer ("API rate limit exceeded ...",
     # "You have exceeded a secondary rate limit ...").
     RATE_LIMIT_MESSAGE_MARKER = b"rate limit"
+
+    # The most characters of GitHub's top-level ``message`` field that go into an error message.
+    # GitHub documents it as a short status string ("Validation Failed", "Not Found"); anything
+    # longer is cut so a misbehaving server or proxy cannot put a whole document in the message.
+    API_MESSAGE_MAX_LENGTH = 300
 
     # What a caller can construct the client with, named in the error for a credential it cannot use.
     SUPPORTED_CREDENTIALS_DESCRIPTION = (
@@ -177,15 +183,57 @@ class GithubRestClientBase(RestClientBase):
 
         return rtnval
 
+    def _api_error_message(self, resp_body: Optional[str]) -> Optional[str]:
+        """
+            Reads GitHub's documented top-level ``message`` field from an error response body, a
+            short status string defined by the API such as "Validation Failed" or "Not Found".
+            Nothing else from the body is returned: the ``errors`` items can echo the values the
+            caller submitted.
+
+            :param resp_body: The response body text.
+
+            :returns: The message with its whitespace collapsed to single spaces and cut to
+                      :attr:`API_MESSAGE_MAX_LENGTH` characters, or ``None`` when the body is not a
+                      JSON object with a non-empty string ``message``.
+        """
+        rtnval: Optional[str] = None
+
+        decoded = None
+        if resp_body:
+            try:
+                decoded = json.loads(resp_body)
+            except ValueError:
+                decoded = None
+
+        if isinstance(decoded, dict):
+            api_message = decoded.get("message")
+            if isinstance(api_message, str):
+                api_message = " ".join(api_message.split())
+                if len(api_message) > self.API_MESSAGE_MAX_LENGTH:
+                    api_message = api_message[:self.API_MESSAGE_MAX_LENGTH] + "..."
+                if api_message:
+                    rtnval = api_message
+
+        return rtnval
+
     def _raise_for_unexpected_status(self, resp: Response, call_url: str, context_msg: Union[str, None],
                                      logger: logging.Logger):
         """
             Logs and raises the error for a response whose status is not one of the expected codes.
-            A rate-limited response raises a :class:`GithubRateLimitError` that carries the
-            ``Retry-After`` and ``X-RateLimit-*`` values GitHub sent, so the caller can decide when to
-            send again; the client itself does not wait or re-send.  The error is still an instance of
-            the :class:`HttpForbiddenError` (403) or :class:`HttpTooManyRequestsError` (429) raised for
-            that status, with the same message.  Every other response is raised by the shared base.
+
+            The raised error carries the response on ``status_code``, ``headers`` and ``body``, as the
+            shared base's errors do, so ``ccai.errors.raising.retry_after_seconds(error)`` and
+            ``error.headers["X-RateLimit-Reset"]`` work on it.  A rate-limited response raises a
+            :class:`GithubRateLimitError`, still an instance of the :class:`HttpForbiddenError` (403)
+            or :class:`HttpTooManyRequestsError` (429) raised for that status, which also exposes the
+            parsed ``X-RateLimit-*`` values.  The client itself does not wait or re-send (D31).
+
+            The log line holds only the status, the reason phrase, the URL and the context (D55).
+            The error message holds the same, with GitHub's top-level ``message`` field (for example
+            "Validation Failed") in place of the reason phrase when the body has one.  The rest of the
+            body (the ``errors`` items can echo submitted values) and the headers are only on the
+            error's ``body`` and ``headers``.  An unexpected status below 300 is raised by the shared
+            base.
 
             :param resp: The response with the unexpected status.
             :param call_url: The URL of the call.
@@ -193,21 +241,38 @@ class GithubRestClientBase(RestClientBase):
             :param logger: The logger to report the error on.
 
             :raises: :class:`GithubRateLimitForbiddenError` or :class:`GithubRateLimitTooManyRequestsError`
-                     for a rate-limited response, otherwise the error the shared base raises.
+                     for a rate-limited response, otherwise the typed HTTP error for the status (or the
+                     shared base's error for a status below 300).
         """
-        if self._is_rate_limited(resp):
-            found_status = resp.status_code
+        found_status = resp.status_code
 
-            errmsg = format_http_error_message(found_status, resp.content, call_url, context=context_msg)
-            logger.error(errmsg)
+        if found_status < 300:
+            super()._raise_for_unexpected_status(resp, call_url, context_msg, logger)
+            return
+
+        # resp.text reads the body once; requests keeps it, so a stream is never read a second time.
+        resp_headers = resp.headers
+        resp_body = resp.text
+
+        status_reason = self._status_reason(resp)
+        logmsg = format_http_error_message(found_status, status_reason, call_url, context=context_msg)
+        logger.error(logmsg)
+
+        error_text = self._api_error_message(resp_body)
+        if error_text is None:
+            error_text = status_reason
+
+        if self._is_rate_limited(resp):
+            errmsg = format_http_error_message(found_status, error_text, call_url, context=context_msg)
 
             error_type = GithubRateLimitForbiddenError
             if found_status == HTTPStatus.TOO_MANY_REQUESTS:
                 error_type = GithubRateLimitTooManyRequestsError
 
-            raise error_type(errmsg, headers=resp.headers)
+            raise error_type(errmsg, headers=resp_headers, status_code=found_status, body=resp_body)
 
-        super()._raise_for_unexpected_status(resp, call_url, context_msg, logger)
+        raise_for_http_status(found_status, error_text, call_url, context=context_msg,
+                              headers=resp_headers, body=resp_body)
         return
 
     def _get_token_value(self, credential: BaseCredential) -> Optional[str]:

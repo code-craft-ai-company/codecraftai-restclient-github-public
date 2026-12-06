@@ -36,7 +36,7 @@ class Feed(SchemaObject):
     security_advisories_url = Field(str)
     repository_discussions_url = Field(str, description="A feed of discussions for a given repository.")
     repository_discussions_category_url = Field(str, description="A feed of discussions for a given repository and category.")
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
 
 
 class RepositorySubscription(SchemaObject):

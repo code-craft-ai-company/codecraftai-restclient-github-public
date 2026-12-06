@@ -9,7 +9,7 @@ from ccai.interfaces.schemaobject import SchemaObject
 
 
 class WebhooksPullRequest5(SchemaObject):
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     active_lock_reason = Field(Optional[str], required=True)
     additions = Field(int)
     assignee = Field(Optional[Dict[str, Any]], required=True)

@@ -42,7 +42,7 @@ class LicenseContent(SchemaObject):
     type = Field(str, required=True)
     content = Field(str, required=True)
     encoding = Field(str, required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     license = Field("NullableLicenseSimple", required=True)
 
 

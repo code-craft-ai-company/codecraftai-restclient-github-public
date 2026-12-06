@@ -9,4 +9,4 @@ from ccai.interfaces.schemaobject import SchemaObject
 
 
 class BillingUsageReportUser(SchemaObject):
-    usageitems = Field(List[Dict[str, Any]])
+    usageitems = Field(List[Dict[str, Any]], wire_name='usageItems')
