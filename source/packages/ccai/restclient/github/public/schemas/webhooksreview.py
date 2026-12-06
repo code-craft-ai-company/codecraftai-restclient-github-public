@@ -12,7 +12,7 @@ class WebhooksReview(SchemaObject):
     """
         The review that was affected.
     """
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     author_association = Field(str, required=True, description="How the author is associated with the repository.")
     body = Field(Optional[str], required=True, description="The text of the review.")
     commit_id = Field(str, required=True, description="A commit SHA for the review.")

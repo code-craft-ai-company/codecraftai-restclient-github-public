@@ -195,7 +195,7 @@ class ContentFile(SchemaObject):
     git_url = Field(Optional[str], required=True)
     html_url = Field(Optional[str], required=True)
     download_url = Field(Optional[str], required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     target = Field(str)
     submodule_git_url = Field(str)
 
@@ -214,7 +214,7 @@ class ContentSubmodule(SchemaObject):
     git_url = Field(Optional[str], required=True)
     html_url = Field(Optional[str], required=True)
     download_url = Field(Optional[str], required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
 
 
 class ContentSymlink(SchemaObject):
@@ -231,7 +231,7 @@ class ContentSymlink(SchemaObject):
     git_url = Field(Optional[str], required=True)
     html_url = Field(Optional[str], required=True)
     download_url = Field(Optional[str], required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
 
 
 class ContentTraffic(SchemaObject):
@@ -920,7 +920,7 @@ class RepositoryRuleset(SchemaObject):
     bypass_actors = Field(List["RepositoryRulesetBypassActor"], description="The actors that can bypass the rules in this ruleset")
     current_user_can_bypass = Field(str, description="The bypass type of the user making the API request for this ruleset. This field is only returned when querying the repository-level endpoint.")
     node_id = Field(str)
-    links = Field(Dict[str, Any])
+    links = Field(Dict[str, Any], wire_name='_links')
     conditions = Field(Optional[Union["RepositoryRulesetConditions", Dict[str, Any]]])
     rules = Field(List[Union["RepositoryRuleCreation", "RepositoryRuleUpdate", "RepositoryRuleDeletion", "RepositoryRuleRequiredLinearHistory", "RepositoryRuleMergeQueue", "RepositoryRuleRequiredDeployments", "RepositoryRuleRequiredSignatures", "RepositoryRulePullRequest", "RepositoryRuleRequiredStatusChecks", "RepositoryRuleNonFastForward", "RepositoryRuleCommitMessagePattern", "RepositoryRuleCommitAuthorEmailPattern", "RepositoryRuleCommitterEmailPattern", "RepositoryRuleBranchNamePattern", "RepositoryRuleTagNamePattern", "RepositoryRuleFilePathRestriction", "RepositoryRuleMaxFilePathLength", "RepositoryRuleFileExtensionRestriction", "RepositoryRuleMaxFileSize", "RepositoryRuleWorkflows", "RepositoryRuleCodeScanning"]])
     created_at = Field(str)
@@ -933,7 +933,7 @@ class BranchWithProtection(SchemaObject):
     """
     name = Field(str, required=True)
     commit = Field("Commit", required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     protected = Field(bool, required=True)
     protection = Field("BranchProtection", required=True)
     protection_url = Field(str, required=True)

@@ -173,7 +173,12 @@ classification to behave identically to every other ccai REST client.
    send it in place of the client's default headers, not merged with them.
 4. WHEN the response status is outside `exp_status` THE SYSTEM SHALL log the
    formatted error and raise the typed exception selected by
-   `raise_for_http_status` from `codecraftai-errors`.
+   `raise_for_http_status` from `codecraftai-errors`, carrying the response on
+   `status_code`, `headers` and `body`. The log line SHALL hold only the
+   status, reason phrase, URL and context. The error message SHALL hold the
+   status, GitHub's top-level `message` field (cut to 300 characters; the
+   reason phrase when the body has none), the URL and the context, and SHALL
+   NOT hold the rest of the body (the `errors` items) or the headers (D55).
 5. WHEN a response carries status 401 that is not in `exp_status` THE SYSTEM
    SHALL discard the session, re-authenticate exactly once and re-send the call
    before raising. A 403 (GitHub uses it for rate limits and missing
@@ -182,9 +187,11 @@ classification to behave identically to every other ccai REST client.
 6. WHEN a response outside `exp_status` is a rate-limit answer (a 429, or a 403
    carrying `Retry-After`, `X-RateLimit-Remaining: 0` or a "rate limit"
    message) THE SYSTEM SHALL raise a `GithubRateLimitError` that is still an
-   instance of the typed exception for that status and exposes `retry_after`,
-   `rate_limit_limit`, `rate_limit_remaining`, `rate_limit_reset`,
-   `rate_limit_used`, `rate_limit_resource` and the raw `rate_limit_headers`.
+   instance of the typed exception for that status and exposes, besides
+   `status_code`, `headers` and `body`, `rate_limit_limit`,
+   `rate_limit_remaining`, `rate_limit_reset`, `rate_limit_used` and
+   `rate_limit_resource` (`retry_after` and `rate_limit_headers` stay as
+   deprecated aliases of `retry_after_seconds(error)` and `headers`).
    THE SYSTEM SHALL NOT wait or re-send on its own; backing off is the caller's
    decision.
 

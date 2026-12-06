@@ -24,4 +24,4 @@ class ContentTree(SchemaObject):
     download_url = Field(Optional[str], required=True)
     entries = Field(List[Dict[str, Any]])
     encoding = Field(str)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')

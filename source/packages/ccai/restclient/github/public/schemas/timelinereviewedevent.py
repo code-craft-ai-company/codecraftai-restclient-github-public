@@ -20,7 +20,7 @@ class TimelineReviewedEvent(SchemaObject):
     state = Field(str, required=True)
     html_url = Field(str, required=True)
     pull_request_url = Field(str, required=True)
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     submitted_at = Field(str)
     updated_at = Field(Optional[str])
     commit_id = Field(str, required=True, description="A commit SHA for the review.")

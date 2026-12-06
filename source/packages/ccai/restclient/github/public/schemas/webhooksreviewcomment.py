@@ -12,7 +12,7 @@ class WebhooksReviewComment(SchemaObject):
     """
         The [comment](https://docs.github.com/rest/pulls/comments#get-a-review-comment-for-a-pull-request) itself.
     """
-    links = Field(Dict[str, Any], required=True)
+    links = Field(Dict[str, Any], required=True, wire_name='_links')
     author_association = Field(str, required=True, description="How the author is associated with the repository.")
     body = Field(str, required=True, description="The text of the comment.")
     commit_id = Field(str, required=True, description="The SHA of the commit to which the comment applies.")
